@@ -1,64 +1,47 @@
-# MuleTrace — Three-Minute Judge Demonstration Runbook
+# MuleTrace V2 — Three-Minute Judge Demonstration Runbook
 
 **Challenge:** HACKDAY 2.0 · FinTech for Social Good · **FIN06** (Cross-Bank Mule Network Detection — Graph Demo)  
-**Target URL (Local):** `http://localhost:8000`  
-**Demo Scenario:** `demo_main` (seed `42`) · Default Cutoff: `Dec 16, 2026 23:30 IST`
-
-> **Pre-Demo Check (10 seconds before presenting):**
-> 1. Start the server: `uvicorn backend.app.main:app --host 0.0.0.0 --port 8000`
-> 2. Open `http://localhost:8000` at 1440×900 (or fullscreen browser).
-> 3. Confirm top bar reads **`SYNTHETIC SIMULATION`**, scenario **`Demo Scenario — Cross-Bank Mule Ring (seed 42)`**, and scope **`Shared View`**.
+**Start Command:** `uvicorn backend.app.main:app --host 0.0.0.0 --port 8000` → `http://localhost:8000`  
+**Demo Scenario:** `demo_main` (seed `42`, opaque IDs, starts in **`INDUS` Bank-Only View**)
 
 ---
 
-## Scripted Timeline (Exact Tested Clicks)
+## Scripted Timeline (Exact Tested V2 Clicks)
 
-### 0:00 – 0:30 | Problem & Single-Bank Blind Spot
-- **Action:** Click **Network Explorer** in the left rail, then click **`INDUS`** in the top Visibility switcher.
-- **What Judges See:**
-  - Amber banner: **`INDUS Bank-Only View — 685 external transactions hidden.`**
-  - `MULE-IND-001` (`QuickSettle Ventures`) shows score **`62.5 (MONITOR)`**.
-  - External counterparties appear with dashed outlines; downstream hops across `SOVRN → KAVRI → ARAV` are completely invisible.
-- **Talk Track:** *"In real payment ecosystems, each bank only sees transactions touching its own accounts. Under Indus Crest Bank's isolated view, 685 external transfers are hidden and this suspected relay account stays capped at Monitor."*
+### 0:00 – 0:25 | Bank-Only Blind Spot
+- Click **Network Explorer** in the left rail (starts in **`INDUS`** scope; zero shared scores leaked!).
+- Point out: **`INDUS Scope — 685 external tx hidden.`** and **`MT-I-5816` (`QuickSettle Ventures`)** at **`MONITOR 62.5`**.
 
-### 0:30 – 1:00 | Shared Cross-Bank Visibility Reveal
-- **Action:** Click **`Shared View`** (or **`Reveal Shared`** on the amber banner).
-- **What Judges See:**
-  - Full 4-bank directed graph lights up (`INDUS` sky, `SOVRN` indigo, `KAVRI` teal, `ARAV` slate).
-  - `MULE-IND-001` jumps from **`62.5 (MONITOR)` → `88.1 (HIGH)`** (**`+25.6 pt lift`**), showing the exact Home vs. Shared delta in the right inspector drawer.
-- **Talk Track:** *"Switching to Shared Cross-Bank View immediately reveals the coordinated 4-bank pass-through chain and return loop — elevating the exact same account by +25.6 points using transparent, explainable evidence."*
+### 0:25 – 1:05 | Cross-Bank Evidence Reveal (Novelty A) + Bank Swimlanes
+- Click **`Reveal Cross-Bank Evidence`** in the right inspector.
+- Point out:
+  - Reconciled **`Before 62.5 → After 88.1 (+25.6)`**, **`+685 tx · +25 accts · clip adj: 0.00 (err 0)`**.
+  - Exact per-family deltas: **Suspicious network topology `+8.3`**, **Counterparty concentration `+9.4`**, **Cross-bank layering context `+7.8`**.
+  - **Dashed teal newly revealed edges** on the graph (visible independently of color).
+- Click **`Swimlane View`** to organize the graph cleanly into 4 horizontal bank lanes (`INDUS`, `SOVRN`, `KAVRI`, `ARAV`).
+- *(Bonus: Shift+Click bank chips in the top bar to demonstrate partial 2- or 3-bank collaboration subsets!)*
 
-### 1:00 – 1:40 | Replay ₹50,000 Root Transfer & Evidence Highlighting
-- **Action:**
-  1. Click **`Replay ₹50k Transfer`** in the top bar (or **`Jump: ₹50k Event`** on the bottom timeline).
-  2. Click **`Rapid pass-through behavior`** in the right inspector drawer to highlight its contributing nodes and edges in amber.
-  3. Press **`Play Replay`** briefly (or scrub the timeline slider) to demonstrate chronological growth with **stable graph layout**.
-  4. Click **`Open Full Case & Flow Trace`** to view the signal attribution waterfall and the time-ordered `TX-HERO-50000` downstream table (labeled **Heuristic Running-Balance Estimate**).
-- **Talk Track:** *"Every risk reason maps directly to observed transaction IDs and timestamps. Here we trace the ₹50,000 transfer through four banks with conservative running-balance caps, and explicitly mark it as a heuristic estimate for human review."*
+### 1:05 – 1:35 | ₹50k Replay & Early Detection Timeline (Novelty B)
+- Click **`Replay ₹50k Transfer`** (or **`Jump: ₹50k Event`**) and briefly press **`Play`** to show chronological playback.
+- Click **`Open Case, Timeline & Packet`** → highlight **`Conserved (Δ=0 paise)`** on the globally time-ordered flow ledger (`TX-HERO-50000`).
+- Click **`Detection Timeline`** tab → show dual-line `INDUS` vs `Shared Cross-Bank` trajectory crossing the **`HIGH ≥65`** operational threshold.
 
-### 1:40 – 2:10 | Legitimate Merchant Comparison
-- **Action:** Click **`Merchant Compare`** tab (top right of Case Detail), verify **`MULE-IND-001`** vs **`MERCH-KAV-001` (`BazaarMart Retail Hub`)**, then click **`Test Flash-Sale Merchant`** (`MERCH-IND-004`, `Solstice Flash Apparel`).
-- **What Judges See:**
-  - `MULE-IND-001`: **`88.1 HIGH`** (narrow funnel, rapid ~20 min dwell, multi-bank relay & loop).
-  - `MERCH-KAV-001`: **`0.0 LOW`** (65+ diverse retail buyers, established tenure, scheduled daily settlement).
-  - `MERCH-IND-004`: **`0.05 LOW`** (weekend flash-sale burst stress case — stays low without blind account-type whitelisting!).
-- **Talk Track:** *"Volume alone causes naive rules to bury merchants in false positives. MuleTrace offsets risk only when observable payer diversity, tenure, and batched settlement cadence support legitimate commerce — never from merchant status alone."*
+### 1:35 – 2:05 | Blind Merchant Challenge Lab (Novelty C)
+- Click **`Merchant Lab`** in the left rail (`challenge_blind`, seed `314159`).
+- Select **`PAIR-01`** (`MT-I-9445` vs `MT-A-4282`, both 11 unique senders, names/types concealed!).
+- Toggle **`Merchant Context: DISABLED (Ablation)`** to show real live recomputed retail offset impact.
+- Click **`Prioritize Account A`** to reveal synthetic ground truth and whether the model agreed.
 
-### 2:10 – 2:40 | Evaluation Lab (Real Held-Out Metrics)
-- **Action:** Click **`Evaluation Lab`** in the left rail (defaults to **`eval_heldout`, seed `2026`, threshold `55`**).
-- **What Judges See:**
-  - `Local Rules Baseline`: P `22.5%`, R `34.8%`, **Merchant FP `24/24`**, Top-K Recall `10.9%`.
-  - `Local Graph-Aware`: P `96.4%`, R **`58.7%`**, Merchant FP `0/24`, Top-K Recall `63.0%`.
-  - **`Cross-Bank Graph-Aware`**: P **`83.0%`**, R **`84.8%`**, F1 **`83.9%`**, FPR `3.2%`, **Merchant FP `0/24`**, **Top-K Recall `84.8%`**.
-  - **`Isolation Forest (Experimental)`**: P `48.4%`, R `32.6%`, Merchant FP `7/24` (honestly reported separately).
-  - **1K-Account Scale Benchmark**: `1,005` accounts / `8,760` tx scored in **`~244–276 ms`** (well under the 2,000 ms target).
-- **Talk Track:** *"On an independent held-out seed with overlapping distributions — and even at a matched alert budget — shared visibility boosts recall from 63.0% to 84.8% with zero merchant false positives. We also show real FP/FN errors and an experimental Isolation Forest comparison transparently."*
+### 2:05 – 2:25 | Minimal Collaborative Evidence Packet (Novelty D)
+- Return to **Case Detail** → click **`Evidence Packet`** tab.
+- Show **`display_name`, `analyst_notes`, `unrelated_counterparties`, and `exact_amounts` stripped by default**, toggle **`Include exact amounts`** to watch the allowlisted JSON and **SHA-256 checksum** update live, and show the **Recipient-Side Preview**.
 
-### 2:40 – 3:00 | Impact, Business Model & Next Steps
-- **Talk Track:** *"MuleTrace reduces analyst triage fatigue and protects legitimate merchants from unfair freezes. As a conceptual B2B analytics tool for banks and smaller financial institutions, real-world rollout would move to incremental streaming ingestion, institution-hosted connectors, governance, and privacy-preserving cross-bank collaboration pilots."*
-
----
-
-## Fallback Plan
-- If live server cannot be opened in a browser environment, run `python scripts/capture_screenshots.py` or display the verified screenshots in `docs/screenshots/` alongside `MuleTrace_FIN06.pptx`.
-- Optional exports: demonstrate **`JSON`** or **`CSV`** download button on Case Detail and saving a persistent local **`Flag Review`** note.
+### 2:25 – 3:00 | Evaluation Lab V2 (Operational Policy, Ablations & Pooled Seeds)
+- Click **`Evaluation Lab`** (defaults to **`Operational (≥65 + ≥2 fam)`** on **`eval_heldout`, seed `2026`**):
+  - **Cross-Bank Graph-Aware (Op):** `P=100.0%`, `R=82.6%`, `F1=90.5%`, `mFP=0/24` (`38` alerts)
+  - **Local Graph-Aware (Op):** `P=100.0%`, `R=39.1%`, `F1=56.2%`, `mFP=0/24` (`18` alerts)
+  - **Pooled Held-Out + Blind (3 cohorts):** `TP=99, FP=10, FN=15` → **`P=90.8%, R=86.8%, F1=88.8%, mFP=1/72`**
+  - **Feature Ablation:** Removing cross-bank context drops F1 by **`-21.9 pp`**!
+  - **Cohort Detection Timing (12h grid):** `19` both detected, **`19` shared-only**, `0` local-only, `8` neither (censored).
+  - **10K-tx Benchmark (3 trials):** `1,006` accts / `10,285` tx → **`319–324 ms` median** (`p95 355–396 ms`, `< 2s` target).
+- Close on social impact (protecting honest merchants & empowering smaller banks) and realistic roadmap (streaming graphs, RBAC, privacy-preserving pilots).

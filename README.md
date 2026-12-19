@@ -1,120 +1,74 @@
-# MuleTrace — Cross-Bank Fraud Intelligence Platform
+# MuleTrace V2 — Cross-Bank Fraud Intelligence Platform
 
 **HACKDAY 2.0 · FinTech for Social Good · FIN06**
 
-Follow suspicious money flows across fictional banks, explain the transaction evidence behind each alert, and help fraud analysts distinguish coordinated mule activity from everyday commerce.
+Follow suspicious money flows across fictional banks, quantify exactly what cross-bank visibility reveals, explain every risk point with transaction evidence, and distinguish coordinated mule rings from everyday commerce.
 
-> **Disclaimer:** Every bank, account, transaction, and metric in MuleTrace is generated from reproducible **synthetic fictional data**. No real credentials, bank records, or personal information are used. Risk scores prioritize human review; heuristic flow traces are approximate running-balance estimates.
+> **Disclaimer:** Every bank, account, transaction, and evaluation metric in MuleTrace is generated from reproducible **synthetic fictional data**. Risk scores prioritize human review; flow attribution uses a clearly labeled heuristic running-balance estimate; packet SHA-256 digests demonstrate canonical checksum integrity only (not encryption, signatures, or production authorization).
 
-## Key Capabilities
+## Four Signature Novelties (V2)
 
-- **Multi-Bank Synthetic Simulator** (`demo_main`, `eval_dev`, `eval_heldout`, `eval_heldout_b`, `benchmark_1k`): deterministic seeded transactions in integer `amount_paise` across four fictional banks (`INDUS`, `SOVRN`, `KAVRI`, `ARAV`), including a hero ₹50,000 cross-bank pass-through chain, fan-in/fan-out consolidation hub, 3-bank closed loop, high-volume legitimate retail merchant, weekend flash-sale stress merchant, and low-signal mule pairs.
-- **Bank-Only vs. Shared Cross-Bank Visibility**: switch seamlessly between any single bank's view (where external-to-external hops are hidden) and the shared cross-bank view to observe how risk scores and network motifs change (`MULE-IND-001` jumps from **62.5 MONITOR** in `INDUS`-only to **88.1 HIGH** in `shared` view).
-- **Explainable Detection Engine (0–100)**:
-  - Pass-through behavior (max 30 pts)
-  - Network structure: multi-hop chains, bounded 3–4 node chronological loops, and linked downstream hub payouts (max 25 pts)
-  - Counterparty concentration / fan motifs (max 20 pts)
-  - Velocity / behavioral spikes (max 15 pts)
-  - Cross-bank context (max 10 pts)
-  - Supported retail context reduction (up to −20 pts, earned solely from observable payer diversity, tenure, and batched settlement cadence — never blind whitelisting by account type)
-  - High-priority alerts (`≥ 65`) require at least two independent signal families.
-- **Interactive Network Explorer (Cytoscape.js)**: stable layout across timeline replay, zoom/pan/search/filters, external counterparty dashed borders, clickable reason-code evidence highlighting, live ₹50,000 hero flow path overlay, and play/pause/scrub timeline replay displayed in **IST**.
-- **Case Detail, Merchant Comparison & Exports**: signal waterfall bars, time-ordered conservative running-balance downstream flow trace, side-by-side comparison (`MULE-IND-001` vs. `MERCH-KAV-001` or `MERCH-IND-004`), persistent SQLite analyst review notes, and JSON/CSV evidence exports.
-- **Transparent Evaluation Lab**: strictly isolated ground truth evaluated across four modes (`local_rules_baseline`, `local_graph_aware`, `cross_bank_graph_aware`, and experimental unsupervised `isolation_forest`), interactive threshold sweep, confusion matrices, multi-seed summary, sample FP/FN/TP cases, and a live 1,000-account / ~8,760-tx benchmark.
+1. **Cross-Bank Evidence Reveal (`GET /api/reveal`)** — Bank-only mode conceals shared scores until reveal. Triggering Reveal computes exact paired deltas, clipping reconciliation (`err=0`), per-family changes, newly visible transaction/account counts, and highlights newly revealed edges (dashed teal) on both force and **Bank Swimlane** layouts. Supports **partial bank collaboration subsets** (`Shift+Click` bank chips).
+2. **Early Detection Timeline (`GET /api/timeline/detection`)** — Evaluates the frozen operational policy (`≥65` + `≥2` independent signal families) chronologically to compare first qualifying alert times under home-bank vs. shared visibility (never coercing undetected/censored cases to fake lead times).
+3. **Blind Merchant Challenge Lab (`challenge_blind`, seed `314159`)** — Independent stress cohort with new sparse merchants, rapid-settlement flash sales, concentrated B2B wholesale vendors, aged compromised mules, and merchant-fronted loops. Conceals names, account types, and labels until the analyst chooses, with a live **Merchant-Context Ablation** toggle.
+4. **Minimal Collaborative Evidence Packet (`POST /api/packets/{account_id}`)** — Allowlisted bank-to-bank JSON packet stripping names, session notes, and unrelated accounts by default, with opt-in toggles (amounts, expanded paths, timestamps, review status), recipient-side preview, and canonical SHA-256 checksum digest.
 
-## Measured Held-Out Results (`eval_heldout`, seed `2026`, threshold `55`)
+## Verified V2 Evaluation Outcomes (`data/eval_results.json`)
 
-| Mode | Precision | Recall | F1 | FPR | Merchant FP | Matched Top-K Recall | Compute Latency |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Local Rules Baseline | 22.5% | 34.8% | 27.4% | 22.2% | 24 / 24 | 10.9% | ~0.4 ms |
-| Local Graph-Aware | 96.4% | 58.7% | 73.0% | 0.4% | 0 / 24 | 63.0% | ~163 ms |
-| **Cross-Bank Graph-Aware** | **83.0%** | **84.8%** | **83.9%** | **3.2%** | **0 / 24** | **84.8%** | **~41 ms** |
-| Isolation Forest (Exp.) | 48.4% | 32.6% | 39.0% | 6.5% | 7 / 24 | 50.0% | ~7 ms |
+- **Two-process determinism (`PYTHONHASHSEED=1` vs `424242`):** **PASS** (100% identical outputs including Isolation Forest).
+- **Hero Visibility Lift (`demo_main`, opaque ID `MT-I-5816`):** `INDUS` **`62.5 (MONITOR)`** → `shared` **`88.07 (HIGH)`** (**`+25.57 pt`**, **`685` hidden external tx**).
+- **Operational Alert Policy (`≥65.0 + ≥2 independent families`, frozen from `eval_dev`):**
 
-**Scale Benchmark (`benchmark_1k`):** `1,005` accounts / `8,760` transactions scored in **~232–276 ms** (well under the 2,000 ms target).
+| Dataset | Local Behavioral R / F1 | Local Graph R / F1 | **Shared Graph P / R / F1** | Shared Merch FP | Shared-Only Detections |
+|---|---:|---:|---:|---:|---:|
+| `eval_dev` (`101`) | 45.2% / 58.5% | 38.1% / 54.2% | **94.6% / 83.3% / 88.6%** | 0/21 | 19/42 |
+| `eval_heldout` (`2026`) | 50.0% / 65.7% | 39.1% / 56.2% | **100.0% / 82.6% / 90.5%** | 0/24 | 19/46 |
+| `eval_heldout_b` (`777`) | 41.9% / 52.9% | 34.9% / 51.7% | **92.3% / 83.7% / 87.8%** | 0/23 | 21/43 |
+| `challenge_blind` (`314159`) | 72.0% / 73.5% | 56.0% / 71.8% | **78.1% / 100.0% / 87.7%** | 1/25 | 10/25 |
+| **Pooled (Held-Out + Blind)** | — | — | **90.8% / 86.8% / 88.8%** | **1/72** | — |
 
-Reproduce full multi-seed metrics and export `data/eval_results.json`:
-```bash
-python scripts/run_evaluation.py
-```
+- **10K-tx Scale Benchmark (`benchmark_1k`, 3 trials):** `1,006` accounts / `10,285` tx → **`319.45 ms` median** (`p95 = 395.9 ms`, well under the 2,000 ms target).
+- **Historical V1 archive:** preserved at `data/eval_results_v1_historical.json`.
 
-## Screenshots & Presentation Deliverables
+## Live V2 Screenshots (`1440×900`, 0 Console Errors)
 
-- **Mandatory 7-slide PPT:** [`MuleTrace_FIN06.pptx`](MuleTrace_FIN06.pptx) (regenerate via `python scripts/build_ppt.py`)
-- **Three-Minute Judge Demo Runbook:** [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md)
-- **Official Submission Details Sheet:** [`docs/SUBMISSION_DETAILS.md`](docs/SUBMISSION_DETAILS.md)
-- **Live UI Screenshots (`1440×900`):** `docs/screenshots/01_overview.png` through `06_evaluation_lab.png` (regenerate via `python scripts/capture_screenshots.py`)
-
-| Overview | Network Explorer (Shared View) |
+| Cross-Bank Evidence Reveal | Bank Swimlanes Layout |
 |---|---|
-| ![Overview](docs/screenshots/01_overview.png) | ![Network Explorer](docs/screenshots/03_network_shared.png) |
+| ![Evidence Reveal](docs/screenshots/03_network_reveal.png) | ![Bank Swimlanes](docs/screenshots/04_network_swimlanes.png) |
 
-| Merchant Comparison | Evaluation Lab |
+| Blind Merchant Challenge Lab | Evaluation Lab V2 |
 |---|---|
-| ![Merchant Compare](docs/screenshots/05_merchant_compare.png) | ![Evaluation Lab](docs/screenshots/06_evaluation_lab.png) |
+| ![Blind Challenge](docs/screenshots/08_blind_challenge.png) | ![Evaluation Lab](docs/screenshots/09_evaluation_lab.png) |
 
-## API Endpoints
-
-- `GET /api/health`
-- `GET /api/scenarios`
-- `GET /api/snapshot?scenario=...&at=...&scope=...`
-- `GET /api/graph?scenario=...&at=...&scope=...&focus=...`
-- `GET /api/accounts/{account_id}?scenario=...&at=...&scope=...`
-- `GET /api/compare?scenario=...&left=...&right=...`
-- `GET /api/evaluation?dataset=...&threshold=...`
-- `GET /api/cases/{account_id}/export?format=json|csv`
-- `POST /api/cases/{account_id}/note?scenario=...`
-
-## Running Locally
-
-### Quick Single-Server Run (Recommended)
+## Quick Start
 
 ```bash
-# 1. Install backend dependencies
+# Single-server production run (serves API + compiled SPA at http://localhost:8000)
 pip install -r backend/requirements.txt
-
-# 2. Build the frontend
-cd frontend
-npm install
-npm run build
-cd ..
-
-# 3. Start FastAPI (serves both API and compiled UI on http://localhost:8000)
+npm install --prefix frontend && npm run build --prefix frontend
 uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 ```
 
-### Development Mode (Hot Reload)
+## Verification & Artifact Scripts
 
 ```bash
-# Terminal 1 — Backend
-uvicorn backend.app.main:app --reload --port 8000
-
-# Terminal 2 — Frontend (proxies /api to :8000)
-cd frontend && npm run dev
+python -m pytest backend/tests/test_engine.py -v   # 14 backend regression & novelty tests
+python scripts/run_evaluation.py                    # Two-process determinism + 4-cohort eval + 10K benchmark
+python scripts/capture_screenshots.py               # 11 Playwright E2E checks + 9 fresh PNGs (0 console errors)
+python scripts/build_ppt.py                         # Regenerates editable 7-slide MuleTrace_FIN06.pptx
 ```
 
-### Docker (Single Container)
+## Deliverables
 
-```bash
-docker build -t muletrace .
-docker run -p 8000:8000 muletrace
-```
+- **Mandatory 7-slide PPT:** [`MuleTrace_FIN06.pptx`](MuleTrace_FIN06.pptx)
+- **3-minute demo runbook:** [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md)
+- **Submission details sheet:** [`docs/SUBMISSION_DETAILS.md`](docs/SUBMISSION_DETAILS.md)
+- **Orchestrator evaluation report:** [`EVALUATION_REPORT.md`](EVALUATION_REPORT.md)
+- **Handoff guide:** [`HANDOFF.md`](HANDOFF.md)
+- **Container packaging:** [`Dockerfile`](Dockerfile)
 
-## Running Tests
+## Primary References
 
-```bash
-python -m pytest backend/tests/test_engine.py -v
-```
-
-## Three-Minute Judge Demo Flow
-
-1. Start in **Overview** or **Network Explorer** with scope set to **`INDUS`** — note hidden external transactions and `MULE-IND-001` scored at **62.5 (MONITOR)**.
-2. Click **Shared View** — observe connected accounts across all 4 banks light up and `MULE-IND-001` escalate to **88.1 (HIGH)**.
-3. Click **Replay ₹50k Transfer** to inspect `TX-HERO-50000` hopping across banks, click a reason code to highlight evidence edges, and press **Play Replay** to watch activity build chronologically.
-4. Click **Compare Merchant** to contrast `MULE-IND-001` side by side against `MERCH-KAV-001` (`BazaarMart Retail Hub`, **0.0 LOW**) and `MERCH-IND-004` (`Solstice Flash Apparel`, **0.05 LOW**).
-5. Open **Evaluation Lab** to verify real held-out precision, recall, zero merchant false positives, confusion matrices, multi-seed consistency, and the `~244 ms` 1K-account benchmark.
-
-## References
-
-- [Reserve Bank of India — MuleHunter.ai initiative](https://www.rbi.org.in/Scripts/PublicationsView.aspx?id=23636)
-- [Bank for International Settlements — Project Aurora](https://www.bis.org/project/aurora)
+- [RBIH MuleHunter](https://emtechrepository.rbihub.in/projects/mulehunter)
+- [BIS Project Aurora](https://www.bis.org/project/aurora)
+- [BIS Project Hertha](https://www.bis.org/publications/project-hertha-identifying-financial-crime-patterns-real-time-retail-payment-systems)

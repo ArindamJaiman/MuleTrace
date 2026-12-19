@@ -1,12 +1,14 @@
 from __future__ import annotations
 
-import math
+import hashlib
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from .schemas import Account, AccountType, Bank, Transaction
+
+SCHEMA_VERSION = "v2.0"
 
 BANKS: list[Bank] = [
     Bank(bank_id="INDUS", display_name="Indus Crest Bank", short_name="Indus Crest", color="#38bdf8"),
@@ -20,6 +22,7 @@ BANK_IDS: list[str] = [b.bank_id for b in BANKS]
 SIM_START = datetime(2026, 12, 10, 0, 0, 0, tzinfo=timezone.utc)
 SIM_END = datetime(2026, 12, 17, 0, 0, 0, tzinfo=timezone.utc)
 DEMO_DEFAULT_AT = datetime(2026, 12, 16, 18, 0, 0, tzinfo=timezone.utc)
+HERO_TX_AT = datetime(2026, 12, 14, 11, 30, 0, tzinfo=timezone.utc)
 
 FIRST_NAMES = [
     "Aarav", "Ananya", "Rohan", "Priya", "Vikram", "Neha", "Kabir", "Meera",
@@ -47,11 +50,12 @@ MERCHANT_NAMES = [
     ("ClearWave Telecom Recharge", "Utilities & Telecom"),
     ("HarborTech Repairs", "Services"),
 ]
-MULE_ALIASES = [
-    "QuickSettle Ventures", "NovaBridge Enterprises", "ApexLink Trading", "VertexPay Services",
-    "OrbitFlow Logistics", "PrimeEdge Commerce", "SwiftAxis Solutions", "PulseGrid Exports",
-    "ZenithLoop Holdings", "CoreLine Agencies", "FluxGate Trading", "DriftPeak Supplies",
-    "RapidClear Desk", "OmniRoute Enterprises", "CrestLine Brokers", "BrightSpan Trading",
+NEUTRAL_ENTITY_NAMES = [
+    "Deccan Commerce Co", "Solis Trade Works", "Navira Retail Ops", "Coromandel Goods",
+    "Kaveri Supply Desk", "LoomCraft Ventures", "CedarBay Trading", "Horizon Line Mart",
+    "PrismWorks Retail", "VertexLine Traders", "Malabar Fresh Co", "IndigoBay Exports",
+    "Trident Mart Ops", "WestWind Supplies", "BlueRiver Commerce", "Meridian Goods Co",
+    "RiverStone Ventures", "ClearLine Trading", "Vindhya Wholesale", "AmberLeaf Retail",
 ]
 
 
@@ -70,8 +74,10 @@ class GeneratedScenario:
     name: str
     description: str
     seed: int
+    schema_version: str
     is_evaluation: bool
     is_benchmark: bool
+    is_blind_challenge: bool
     start_time: str
     end_time: str
     default_at: str
@@ -82,6 +88,7 @@ class GeneratedScenario:
     hero_merchant_id: Optional[str] = None
     hero_flash_merchant_id: Optional[str] = None
     hero_tx_id: Optional[str] = None
+    hero_tx_at: Optional[str] = None
     hero_scope_demo: Optional[str] = None
 
 
@@ -102,20 +109,38 @@ def _rupees_to_paise(rupees: float) -> int:
     return int(round(rupees * 100))
 
 
+def _opaque_id(scenario_id: str, bank_id: str, slot: int, used: set[str]) -> str:
+    """Deterministic opaque account ID completely independent of planted role or category."""
+    salt = 0
+    while True:
+        digest = hashlib.sha256(f"{SCHEMA_VERSION}:{scenario_id}:{bank_id}:{slot}:{salt}".encode("utf-8")).hexdigest()
+        num = int(digest[:6], 16) % 9000 + 1000
+        cand = f"MT-{bank_id[0]}-{num:04d}"
+        if cand not in used:
+            used.add(cand)
+            return cand
+        salt += 1
+
+
 class _ScenarioBuilder:
-    def __init__(self, scenario_id: str, seed: int, prefix: str = ""):
+    def __init__(self, scenario_id: str, seed: int):
         self.scenario_id = scenario_id
         self.rng = random.Random(seed)
-        self.prefix = prefix
         self.accounts: list[Account] = []
         self.acc_map: dict[str, Account] = {}
         self.transactions: list[Transaction] = []
         self.gt_map: dict[str, GroundTruthEntry] = {}
+        self._used_ids: set[str] = set()
+        self._slot = 1
         self._tx_counter = 1
+
+    def next_opaque_id(self, bank_id: str) -> str:
+        aid = _opaque_id(self.scenario_id, bank_id, self._slot, self._used_ids)
+        self._slot += 1
+        return aid
 
     def add_account(
         self,
-        account_id: str,
         bank_id: str,
         account_type: AccountType,
         display_name: str,
@@ -125,8 +150,9 @@ class _ScenarioBuilder:
         pattern_id: str = "normal",
         activation_time: Optional[datetime] = None,
     ) -> Account:
+        aid = self.next_opaque_id(bank_id)
         acc = Account(
-            account_id=account_id,
+            account_id=aid,
             scenario_id=self.scenario_id,
             bank_id=bank_id,
             account_type=account_type,
@@ -135,24 +161,15 @@ class _ScenarioBuilder:
             category=category,
         )
         self.accounts.append(acc)
-        self.acc_map[account_id] = acc
-        self.gt_map[account_id] = GroundTruthEntry(
+        self.acc_map[aid] = acc
+        self.gt_map[aid] = GroundTruthEntry(
             scenario_id=self.scenario_id,
-            account_id=account_id,
+            account_id=aid,
             is_planted_mule=is_planted_mule,
             pattern_id=pattern_id,
             activation_time=_iso(activation_time) if activation_time else None,
         )
         return acc
-
-    def mark_mule(self, account_id: str, pattern_id: str, activation_time: datetime) -> None:
-        entry = self.gt_map[account_id]
-        if not entry.is_planted_mule:
-            entry.is_planted_mule = True
-            entry.pattern_id = pattern_id
-            entry.activation_time = _iso(activation_time)
-        elif entry.activation_time and _iso(activation_time) < entry.activation_time:
-            entry.activation_time = _iso(activation_time)
 
     def add_tx(
         self,
@@ -165,7 +182,7 @@ class _ScenarioBuilder:
         tx_id: Optional[str] = None,
     ) -> Transaction:
         if tx_id is None:
-            tx_id = f"{self.prefix}TX-{self._tx_counter:05d}"
+            tx_id = f"TX-{self._tx_counter:06d}"
             self._tx_counter += 1
         s_acc = self.acc_map[sender_id]
         r_acc = self.acc_map[receiver_id]
@@ -184,58 +201,69 @@ class _ScenarioBuilder:
         self.transactions.append(tx)
         return tx
 
+    def finalize_canonical(self) -> tuple[list[Account], list[Transaction], list[GroundTruthEntry]]:
+        """Sort all outputs deterministically and reassign opaque sequential TX IDs (except TX-HERO-50000)."""
+        self.transactions.sort(key=lambda t: (t.timestamp, t.sender_id, t.receiver_id, t.amount_paise, t.transaction_id))
+        final_txs: list[Transaction] = []
+        seq = 1
+        for tx in self.transactions:
+            if tx.transaction_id == "TX-HERO-50000":
+                final_txs.append(tx)
+            else:
+                final_txs.append(tx.model_copy(update={"transaction_id": f"TX-{seq:06d}"}))
+                seq += 1
+        final_txs.sort(key=lambda t: (t.timestamp, t.transaction_id))
+        self.accounts.sort(key=lambda a: a.account_id)
+        gt_list = sorted(self.gt_map.values(), key=lambda g: g.account_id)
+        return self.accounts, final_txs, gt_list
+
 
 def generate_demo_main() -> GeneratedScenario:
-    """Seeded 4-bank demo scenario with a crisp ₹50,000 cross-bank hero chain,
-    fan-in/out cluster, closed transfer loop, legitimate merchant hub, and
-    difficult flash-sale legitimate merchant."""
+    """Seeded 4-bank demo scenario with opaque pseudonymous account IDs, a ₹50,000
+    cross-bank hero chain, fan-in/out hub, 3-bank loop, retail merchant, and flash sale."""
     sid = "demo_main"
     seed = 42
-    b = _ScenarioBuilder(sid, seed, prefix="")
+    b = _ScenarioBuilder(sid, seed)
     rng = b.rng
 
-    # 1. Settlement hubs (2 established settlement processors)
-    hub_kav = b.add_account("HUB-KAV-001", "KAVRI", "settlement_hub", "Kaveri Merchant Settlement", 1420, "Settlement Clearing", pattern_id="settlement_hub")
-    hub_ind = b.add_account("HUB-IND-001", "INDUS", "settlement_hub", "Indus Retail Clearing", 1280, "Settlement Clearing", pattern_id="settlement_hub")
+    # Settlement hubs
+    hub_kav = b.add_account("KAVRI", "settlement_hub", "Kaveri Merchant Settlement", 1420, "Settlement Clearing", pattern_id="settlement_hub")
+    hub_ind = b.add_account("INDUS", "settlement_hub", "Indus Retail Clearing", 1280, "Settlement Clearing", pattern_id="settlement_hub")
 
-    # 2. Legitimate merchants (including Hero Merchant + Flash Sale Difficult Case)
-    hero_merch = b.add_account("MERCH-KAV-001", "KAVRI", "merchant", "BazaarMart Retail Hub", 1095, "Groceries & Retail", pattern_id="legit_merchant")
-    flash_merch = b.add_account("MERCH-IND-004", "INDUS", "merchant", "Solstice Flash Apparel", 290, "Apparel & Flash Sale", pattern_id="hard_legit_flash_sale")
+    # Legitimate merchants
+    hero_merch = b.add_account("KAVRI", "merchant", "BazaarMart Retail Hub", 1095, "Groceries & Retail", pattern_id="legit_merchant")
+    flash_merch = b.add_account("INDUS", "merchant", "Solstice Flash Apparel", 290, "Apparel & Flash Sale", pattern_id="hard_legit_flash_sale")
     other_merchants = [
-        b.add_account("MERCH-SOV-002", "SOVRN", "merchant", "MetroPulse Pharmacy", 940, "Healthcare", pattern_id="legit_merchant"),
-        b.add_account("MERCH-ARA-003", "ARAV", "merchant", "Dakshin Fresh Grocers", 810, "Fresh Produce", pattern_id="legit_merchant"),
-        b.add_account("MERCH-KAV-005", "KAVRI", "merchant", "Narmada Cloud Kitchen", 680, "Food & Beverage", pattern_id="legit_merchant"),
-        b.add_account("MERCH-SOV-006", "SOVRN", "merchant", "UrbanWeave Home Goods", 750, "Home & Living", pattern_id="legit_merchant"),
-        b.add_account("MERCH-ARA-007", "ARAV", "merchant", "CivicFuel Station Network", 1180, "Fuel & Mobility", pattern_id="legit_merchant"),
-        b.add_account("MERCH-IND-008", "INDUS", "merchant", "Verve Electronics Depot", 610, "Consumer Electronics", pattern_id="legit_merchant"),
+        b.add_account("SOVRN", "merchant", "MetroPulse Pharmacy", 940, "Healthcare", pattern_id="legit_merchant"),
+        b.add_account("ARAV", "merchant", "Dakshin Fresh Grocers", 810, "Fresh Produce", pattern_id="legit_merchant"),
+        b.add_account("KAVRI", "merchant", "Narmada Cloud Kitchen", 680, "Food & Beverage", pattern_id="legit_merchant"),
+        b.add_account("SOVRN", "merchant", "UrbanWeave Home Goods", 750, "Home & Living", pattern_id="legit_merchant"),
+        b.add_account("ARAV", "merchant", "CivicFuel Station Network", 1180, "Fuel & Mobility", pattern_id="legit_merchant"),
+        b.add_account("INDUS", "merchant", "Verve Electronics Depot", 610, "Consumer Electronics", pattern_id="legit_merchant"),
     ]
-    all_merchants = [hero_merch, flash_merch] + other_merchants
 
-    # 3. Normal personal accounts across 4 banks (~160 accounts)
+    # Normal personal accounts across 4 banks (160)
     personal_by_bank: dict[str, list[Account]] = {bid: [] for bid in BANK_IDS}
     all_personal: list[Account] = []
     for i in range(160):
         bid = BANK_IDS[i % 4]
-        acc_id = f"ACC-{bid[:3]}-{i + 1:03d}"
-        age = rng.randint(140, 1100)
-        acc = b.add_account(acc_id, bid, "personal", _rand_name(rng), age, "Retail Personal", pattern_id="normal")
+        acc = b.add_account(bid, "personal", _rand_name(rng), rng.randint(140, 1100), "Retail Personal", pattern_id="normal")
         personal_by_bank[bid].append(acc)
         all_personal.append(acc)
 
-    # 4. Planted Hero Cross-Bank Pass-Through Chain (4 banks, ₹50,000 hero transfer)
+    # Planted Hero Cross-Bank Pass-Through Chain (4 banks, ₹50,000 hero transfer)
     hero_start = datetime(2026, 12, 12, 6, 30, 0, tzinfo=timezone.utc)
-    m_ind_1 = b.add_account("MULE-IND-001", "INDUS", "personal", "QuickSettle Ventures", 28, "Personal Current", True, "hero_cross_bank_chain", hero_start)
-    m_sov_2 = b.add_account("MULE-SOV-002", "SOVRN", "personal", "NovaBridge Enterprises", 34, "Personal Current", True, "hero_cross_bank_chain", hero_start)
-    m_kav_3 = b.add_account("MULE-KAV-003", "KAVRI", "personal", "ApexLink Trading", 19, "Personal Savings", True, "hero_cross_bank_chain", hero_start)
-    m_ara_4 = b.add_account("MULE-ARA-004", "ARAV", "personal", "VertexPay Services", 23, "Personal Current", True, "hero_cross_bank_chain", hero_start)
-    m_ara_5 = b.add_account("MULE-ARA-005", "ARAV", "personal", "SwiftAxis Solutions", 15, "Personal Savings", True, "hero_cross_bank_chain", hero_start)
-    m_sov_6 = b.add_account("MULE-SOV-006", "SOVRN", "personal", "OrbitFlow Logistics", 41, "Personal Savings", True, "hero_cross_bank_chain", hero_start)
-    m_ind_7 = b.add_account("MULE-IND-007", "INDUS", "personal", "PrimeEdge Commerce", 52, "Personal Current", True, "hero_cross_bank_chain", hero_start)
+    m_ind_1 = b.add_account("INDUS", "personal", "QuickSettle Ventures", 28, "Personal Current", True, "hero_cross_bank_chain", hero_start)
+    m_sov_2 = b.add_account("SOVRN", "personal", "NovaBridge Enterprises", 34, "Personal Current", True, "hero_cross_bank_chain", hero_start)
+    m_kav_3 = b.add_account("KAVRI", "personal", "ApexLink Trading", 19, "Personal Savings", True, "hero_cross_bank_chain", hero_start)
+    m_ara_4 = b.add_account("ARAV", "personal", "VertexPay Services", 23, "Personal Current", True, "hero_cross_bank_chain", hero_start)
+    m_ara_5 = b.add_account("ARAV", "personal", "SwiftAxis Solutions", 15, "Personal Savings", True, "hero_cross_bank_chain", hero_start)
+    m_sov_6 = b.add_account("SOVRN", "personal", "OrbitFlow Logistics", 41, "Personal Savings", True, "hero_cross_bank_chain", hero_start)
+    m_ind_7 = b.add_account("INDUS", "personal", "PrimeEdge Commerce", 52, "Personal Current", True, "hero_cross_bank_chain", hero_start)
 
-    # Feeders into MULE-IND-001 (normal-looking compromised senders)
     hero_feeders = [personal_by_bank["INDUS"][2], personal_by_bank["INDUS"][5], personal_by_bank["SOVRN"][3]]
 
-    # Wave 1: Dec 12 (establishes pattern)
+    # Wave 1: Dec 12
     w1 = datetime(2026, 12, 12, 6, 30, 0, tzinfo=timezone.utc)
     b.add_tx(hero_feeders[0].account_id, m_ind_1.account_id, _rupees_to_paise(32000), w1, "IMPS", "Invoice ref 8812")
     b.add_tx(m_ind_1.account_id, m_sov_2.account_id, _rupees_to_paise(31100), w1 + timedelta(minutes=24), "IMPS", "Transfer onward")
@@ -264,19 +292,17 @@ def generate_demo_main() -> GeneratedScenario:
     b.add_tx(m_kav_3.account_id, m_ara_4.account_id, _rupees_to_paise(36900), w3 + timedelta(minutes=91), "IMPS", "Forward")
     b.add_tx(m_ara_4.account_id, m_ara_5.account_id, _rupees_to_paise(18800), w3 + timedelta(minutes=122), "UPI", "Split 1")
     b.add_tx(m_ara_4.account_id, m_sov_6.account_id, _rupees_to_paise(17200), w3 + timedelta(minutes=129), "IMPS", "Split 2")
-
-    # Secondary cross-bank hops keeping bank-only view visibly sparse compared to shared
     b.add_tx(m_ind_7.account_id, m_kav_3.account_id, _rupees_to_paise(14200), w3 + timedelta(minutes=190), "IMPS", "Bridge")
     b.add_tx(m_kav_3.account_id, m_ara_5.account_id, _rupees_to_paise(13700), w3 + timedelta(minutes=215), "UPI", "Exit")
 
-    # 5. Fan-In / Fan-Out Consolidation Cluster (multi-bank hub)
+    # Fan-In / Fan-Out Consolidation Cluster
     fan_start = datetime(2026, 12, 13, 4, 0, 0, tzinfo=timezone.utc)
-    fan_hub = b.add_account("MULE-KAV-010", "KAVRI", "personal", "PulseGrid Exports", 21, "Personal Current", True, "fan_in_out_cluster", fan_start)
+    fan_hub = b.add_account("KAVRI", "personal", "PulseGrid Exports", 21, "Personal Current", True, "fan_in_out_cluster", fan_start)
     fan_outs = [
-        b.add_account("MULE-ARA-011", "ARAV", "personal", "CoreLine Agencies", 17, "Personal Savings", True, "fan_in_out_cluster", fan_start),
-        b.add_account("MULE-SOV-012", "SOVRN", "personal", "FluxGate Trading", 26, "Personal Savings", True, "fan_in_out_cluster", fan_start),
-        b.add_account("MULE-IND-013", "INDUS", "personal", "DriftPeak Supplies", 30, "Personal Savings", True, "fan_in_out_cluster", fan_start),
-        b.add_account("MULE-KAV-014", "KAVRI", "personal", "RapidClear Desk", 14, "Personal Current", True, "fan_in_out_cluster", fan_start),
+        b.add_account("ARAV", "personal", "CoreLine Agencies", 17, "Personal Savings", True, "fan_in_out_cluster", fan_start),
+        b.add_account("SOVRN", "personal", "FluxGate Trading", 26, "Personal Savings", True, "fan_in_out_cluster", fan_start),
+        b.add_account("INDUS", "personal", "DriftPeak Supplies", 30, "Personal Savings", True, "fan_in_out_cluster", fan_start),
+        b.add_account("KAVRI", "personal", "RapidClear Desk", 14, "Personal Current", True, "fan_in_out_cluster", fan_start),
     ]
     fan_feeders = [
         personal_by_bank["INDUS"][10], personal_by_bank["INDUS"][11],
@@ -291,59 +317,51 @@ def generate_demo_main() -> GeneratedScenario:
             total_in += amt
             b.add_tx(feeder.account_id, fan_hub.account_id, amt, base + timedelta(minutes=idx * 14), "UPI", "Rapid payment")
         out_base = base + timedelta(minutes=len(fan_feeders) * 14 + 16)
-        shares = [0.27, 0.25, 0.23, 0.22]
-        for idx, (fout, share) in enumerate(zip(fan_outs, shares)):
+        for idx, (fout, share) in enumerate(zip(fan_outs, [0.27, 0.25, 0.23, 0.22])):
             b.add_tx(fan_hub.account_id, fout.account_id, int(total_in * share), out_base + timedelta(minutes=idx * 11), "IMPS", "Dispersal")
-        # Inter-payout laundering links
         b.add_tx(fan_outs[0].account_id, fan_outs[1].account_id, int(total_in * 0.14), out_base + timedelta(minutes=68), "IMPS", "Bounce")
         b.add_tx(fan_outs[1].account_id, fan_outs[2].account_id, int(total_in * 0.13), out_base + timedelta(minutes=95), "IMPS", "Bounce")
 
-    # 6. Closed Transfer Loop across 3 banks
+    # Closed Transfer Loop across 4 banks
     loop_start = datetime(2026, 12, 13, 12, 10, 0, tzinfo=timezone.utc)
     loop_nodes = [
-        b.add_account("MULE-SOV-020", "SOVRN", "personal", "ZenithLoop Holdings", 48, "Personal Current", True, "closed_loop", loop_start),
-        b.add_account("MULE-KAV-021", "KAVRI", "personal", "OmniRoute Enterprises", 36, "Personal Current", True, "closed_loop", loop_start),
-        b.add_account("MULE-ARA-022", "ARAV", "personal", "CrestLine Brokers", 44, "Personal Savings", True, "closed_loop", loop_start),
-        b.add_account("MULE-IND-023", "INDUS", "personal", "BrightSpan Trading", 39, "Personal Current", True, "closed_loop", loop_start),
+        b.add_account("SOVRN", "personal", "ZenithLoop Holdings", 48, "Personal Current", True, "closed_loop", loop_start),
+        b.add_account("KAVRI", "personal", "OmniRoute Enterprises", 36, "Personal Current", True, "closed_loop", loop_start),
+        b.add_account("ARAV", "personal", "CrestLine Brokers", 44, "Personal Savings", True, "closed_loop", loop_start),
+        b.add_account("INDUS", "personal", "BrightSpan Trading", 39, "Personal Current", True, "closed_loop", loop_start),
     ]
     for round_idx, day_off in enumerate((0, 1, 2)):
         t = loop_start + timedelta(days=day_off, minutes=round_idx * 37)
         amt = _rupees_to_paise(28000 - round_idx * 1200)
         for j in range(len(loop_nodes)):
-            src = loop_nodes[j]
-            dst = loop_nodes[(j + 1) % len(loop_nodes)]
-            b.add_tx(src.account_id, dst.account_id, amt, t, "IMPS", f"Cycle ref L{round_idx + 1}")
+            b.add_tx(loop_nodes[j].account_id, loop_nodes[(j + 1) % len(loop_nodes)].account_id, amt, t, "IMPS", f"Cycle ref L{round_idx + 1}")
             amt = int(amt * 0.965)
             t += timedelta(minutes=rng.randint(25, 55))
 
-    # 7. Low-signal planted mule pair (slower dwell, jittered amounts — tests recall limits)
+    # Low-signal planted mule pair
     slow_start = datetime(2026, 12, 11, 14, 0, 0, tzinfo=timezone.utc)
-    slow_a = b.add_account("MULE-IND-030", "INDUS", "personal", "Kiran Verma", 320, "Retail Personal", True, "low_signal_mule", slow_start)
-    slow_b = b.add_account("MULE-ARA-031", "ARAV", "personal", "Harsh Malhotra", 410, "Retail Personal", True, "low_signal_mule", slow_start)
+    slow_a = b.add_account("INDUS", "personal", "Kiran Verma", 320, "Retail Personal", True, "low_signal_mule", slow_start)
+    slow_b = b.add_account("ARAV", "personal", "Harsh Malhotra", 410, "Retail Personal", True, "low_signal_mule", slow_start)
     for k in range(2):
         t0 = slow_start + timedelta(days=k * 2 + 1)
         in_amt = _rupees_to_paise(rng.randint(7500, 11500))
         b.add_tx(personal_by_bank["INDUS"][22 + k].account_id, slow_a.account_id, in_amt, t0, "UPI", "Personal transfer")
         b.add_tx(slow_a.account_id, slow_b.account_id, int(in_amt * 0.62), t0 + timedelta(hours=rng.randint(28, 38)), "UPI", "Repayment")
 
-    # 8. Hero Legitimate Merchant: BazaarMart Retail Hub (high volume, many unique retail customers, regular daily settlement)
-    # Also ensure merchant has comparable inbound volume to hero mule (~₹1.6L+ over 7 days)
+    # Hero Legitimate Merchant
     merchant_buyers = rng.sample(all_personal, 65)
     for day in range(7):
         day_start = SIM_START + timedelta(days=day)
         daily_total = 0
-        tx_today = rng.randint(14, 20)
-        for _ in range(tx_today):
+        for _ in range(rng.randint(14, 20)):
             buyer = rng.choice(merchant_buyers)
             amt = _rupees_to_paise(rng.randint(450, 3200))
             daily_total += amt
-            ts = day_start + timedelta(hours=rng.randint(4, 15), minutes=rng.randint(0, 59))
-            b.add_tx(buyer.account_id, hero_merch.account_id, amt, ts, "UPI", "Retail order")
-        # Regular predictable evening batch settlement to hub
+            b.add_tx(buyer.account_id, hero_merch.account_id, amt, day_start + timedelta(hours=rng.randint(4, 15), minutes=rng.randint(0, 59)), "UPI", "Retail order")
         if daily_total > 0:
             b.add_tx(hero_merch.account_id, hub_kav.account_id, int(daily_total * 0.94), day_start + timedelta(hours=18, minutes=30), "NEFT", "Daily settlement")
 
-    # 9. Difficult Legitimate Case: Solstice Flash Apparel (flash sale burst on Dec 14-15)
+    # Flash-sale stress merchant
     flash_buyers = rng.sample(all_personal, 24)
     for day in range(7):
         day_start = SIM_START + timedelta(days=day)
@@ -353,16 +371,13 @@ def generate_demo_main() -> GeneratedScenario:
             buyer = rng.choice(flash_buyers)
             amt = _rupees_to_paise(rng.randint(1200, 4800))
             daily_sum += amt
-            ts = day_start + timedelta(hours=rng.randint(5, 14), minutes=rng.randint(0, 59))
-            b.add_tx(buyer.account_id, flash_merch.account_id, amt, ts, "UPI", "Flash sale checkout")
+            b.add_tx(buyer.account_id, flash_merch.account_id, amt, day_start + timedelta(hours=rng.randint(5, 14), minutes=rng.randint(0, 59)), "UPI", "Flash sale checkout")
         if daily_sum > 0:
-            # One quick supplier payout on flash sale peak day
-            if day == 4:
-                b.add_tx(flash_merch.account_id, hub_ind.account_id, int(daily_sum * 0.88), day_start + timedelta(hours=17, minutes=10), "IMPS", "Sale settlement")
-            else:
-                b.add_tx(flash_merch.account_id, hub_ind.account_id, int(daily_sum * 0.90), day_start + timedelta(hours=19, minutes=0), "NEFT", "Merchant settlement")
+            ch = "IMPS" if day == 4 else "NEFT"
+            hr = 17 if day == 4 else 19
+            b.add_tx(flash_merch.account_id, hub_ind.account_id, int(daily_sum * (0.88 if day == 4 else 0.90)), day_start + timedelta(hours=hr, minutes=10 if day == 4 else 0), ch, "Sale settlement")
 
-    # 10. Other legitimate merchants
+    # Other legitimate merchants
     for merch in other_merchants:
         target_hub = hub_kav if merch.bank_id in ("KAVRI", "ARAV") else hub_ind
         local_pool = rng.sample(all_personal, 30)
@@ -373,52 +388,50 @@ def generate_demo_main() -> GeneratedScenario:
                 buyer = rng.choice(local_pool)
                 amt = _rupees_to_paise(rng.randint(280, 2600))
                 daily_sum += amt
-                ts = day_start + timedelta(hours=rng.randint(3, 16), minutes=rng.randint(0, 59))
-                b.add_tx(buyer.account_id, merch.account_id, amt, ts, "UPI", "Store purchase")
+                b.add_tx(buyer.account_id, merch.account_id, amt, day_start + timedelta(hours=rng.randint(3, 16), minutes=rng.randint(0, 59)), "UPI", "Store purchase")
             if daily_sum > 0:
                 b.add_tx(merch.account_id, target_hub.account_id, int(daily_sum * 0.92), day_start + timedelta(hours=18, minutes=45), "NEFT", "Settlement batch")
 
-    # 11. Normal personal peer-to-peer background traffic
+    # Normal P2P background
     for _ in range(620):
         src = rng.choice(all_personal)
         dst = rng.choice(all_personal)
         if src.account_id == dst.account_id:
             continue
         amt = _rupees_to_paise(rng.choice([350, 500, 750, 1200, 1800, 2500, 3200, 4500, 6000, 8500]) * rng.uniform(0.85, 1.18))
-        ts = _rand_ts(rng, SIM_START, SIM_END)
-        b.add_tx(src.account_id, dst.account_id, amt, ts, rng.choice(["UPI", "UPI", "UPI", "IMPS", "NEFT"]), "Personal payment")
+        b.add_tx(src.account_id, dst.account_id, amt, _rand_ts(rng, SIM_START, SIM_END), rng.choice(["UPI", "UPI", "UPI", "IMPS", "NEFT"]), "Personal payment")
 
-    # Stable recurring payments (rent, family allowances) for organic realism
     for i in range(0, 40, 2):
         p1, p2 = all_personal[i], all_personal[i + 1]
         base_amt = _rupees_to_paise(rng.randint(3500, 15000))
         b.add_tx(p1.account_id, p2.account_id, base_amt, SIM_START + timedelta(days=1, hours=4, minutes=i), "NEFT", "Monthly transfer")
         b.add_tx(p1.account_id, p2.account_id, base_amt, SIM_START + timedelta(days=5, hours=4, minutes=i), "NEFT", "Recurring transfer")
 
-    # Ensure chronological sort
-    b.transactions.sort(key=lambda t: (t.timestamp, t.transaction_id))
+    accounts, transactions, gt = b.finalize_canonical()
 
     return GeneratedScenario(
         scenario_id=sid,
         name="Demo Scenario — Cross-Bank Mule Ring",
         description=(
-            "Four fictional banks over 7 simulated days with a coordinated ₹50,000 cross-bank "
-            "pass-through chain, fan-in/out consolidation hub, 3-bank closed transfer loop, "
-            "high-volume legitimate merchant, and weekend flash-sale stress case."
+            "Four fictional banks over 7 simulated days with opaque account IDs, a ₹50,000 cross-bank "
+            "pass-through chain, fan-in/out hub, 3-bank closed loop, high-volume retail merchant, and flash-sale stress case."
         ),
         seed=seed,
+        schema_version=SCHEMA_VERSION,
         is_evaluation=False,
         is_benchmark=False,
+        is_blind_challenge=False,
         start_time=_iso(SIM_START),
         end_time=_iso(SIM_END),
         default_at=_iso(DEMO_DEFAULT_AT),
-        accounts=b.accounts,
-        transactions=b.transactions,
-        ground_truth=list(b.gt_map.values()),
-        hero_account_id="MULE-IND-001",
-        hero_merchant_id="MERCH-KAV-001",
-        hero_flash_merchant_id="MERCH-IND-004",
+        accounts=accounts,
+        transactions=transactions,
+        ground_truth=gt,
+        hero_account_id=m_ind_1.account_id,
+        hero_merchant_id=hero_merch.account_id,
+        hero_flash_merchant_id=flash_merch.account_id,
         hero_tx_id="TX-HERO-50000",
+        hero_tx_at=_iso(HERO_TX_AT),
         hero_scope_demo="INDUS",
     )
 
@@ -435,90 +448,63 @@ def generate_procedural_scenario(
     n_loops: int = 3,
     n_low_signal_pairs: int = 3,
     n_hard_merchants: int = 3,
-    bg_tx_count: int = 900,
+    bg_tx_count: int = 1000,
     is_evaluation: bool = True,
     is_benchmark: bool = False,
 ) -> GeneratedScenario:
-    """Independent procedural generator with overlapping behavioral distributions
-    between low-signal planted mules and hard legitimate merchant bursts."""
-    prefix = f"{scenario_id[:3].upper()}-"
-    b = _ScenarioBuilder(scenario_id, seed, prefix=prefix)
+    """Independent procedural generator with opaque role-free account IDs."""
+    b = _ScenarioBuilder(scenario_id, seed)
     rng = b.rng
 
-    # Hubs
     hubs = [
-        b.add_account(f"{prefix}HUB-{bid[:3]}-01", bid, "settlement_hub", f"{BANK_MAP[bid].short_name} Settlement Hub", rng.randint(1000, 1800), "Settlement Clearing", pattern_id="settlement_hub")
+        b.add_account(bid, "settlement_hub", f"{BANK_MAP[bid].short_name} Settlement Hub", rng.randint(1000, 1800), "Settlement Clearing", pattern_id="settlement_hub")
         for bid in BANK_IDS
     ]
+    personal = [
+        b.add_account(BANK_IDS[i % 4], "personal", _rand_name(rng), rng.randint(60, 1200), "Retail Personal", pattern_id="normal")
+        for i in range(n_personal)
+    ]
+    merchants = [
+        b.add_account(BANK_IDS[i % 4], "merchant", f"{MERCHANT_NAMES[i % len(MERCHANT_NAMES)][0]} #{i + 1}", rng.randint(420, 1500), MERCHANT_NAMES[i % len(MERCHANT_NAMES)][1], pattern_id="legit_merchant")
+        for i in range(n_merchants)
+    ]
+    hard_merchants = [
+        b.add_account(BANK_IDS[(i + 1) % 4], "merchant", f"{NEUTRAL_ENTITY_NAMES[i % len(NEUTRAL_ENTITY_NAMES)]} #{i + 1}", rng.randint(140, 380), "Flash Sale Retail", pattern_id="hard_legit_flash_sale")
+        for i in range(n_hard_merchants)
+    ]
 
-    # Personal accounts
-    personal: list[Account] = []
-    for i in range(n_personal):
-        bid = BANK_IDS[i % 4]
-        age = rng.randint(60, 1200)
-        acc = b.add_account(f"{prefix}ACC-{bid[:3]}-{i + 1:04d}", bid, "personal", _rand_name(rng), age, "Retail Personal", pattern_id="normal")
-        personal.append(acc)
-
-    # Regular legitimate merchants
-    merchants: list[Account] = []
-    for i in range(n_merchants):
-        bid = BANK_IDS[i % 4]
-        m_name, m_cat = MERCHANT_NAMES[i % len(MERCHANT_NAMES)]
-        age = rng.randint(420, 1500)
-        acc = b.add_account(f"{prefix}MER-{bid[:3]}-{i + 1:03d}", bid, "merchant", f"{m_name} #{i + 1}", age, m_cat, pattern_id="legit_merchant")
-        merchants.append(acc)
-
-    # Hard legitimate merchants (flash sales / seasonal bursts / occasional rapid supplier payout)
-    hard_merchants: list[Account] = []
-    for i in range(n_hard_merchants):
-        bid = BANK_IDS[(i + 1) % 4]
-        age = rng.randint(140, 380)
-        acc = b.add_account(f"{prefix}HMR-{bid[:3]}-{i + 1:03d}", bid, "merchant", f"PopUp Retail Co #{i + 1}", age, "Flash Sale Retail", pattern_id="hard_legit_flash_sale")
-        hard_merchants.append(acc)
-
-    # Planted pass-through chains across banks
-    mule_idx = 1
+    # Planted pass-through chains
     for c in range(n_chains):
         chain_len = rng.choice([3, 4])
         banks_order = BANK_IDS.copy()
         rng.shuffle(banks_order)
         start_t = SIM_START + timedelta(days=rng.randint(1, 3), hours=rng.randint(2, 16))
-        chain_nodes: list[Account] = []
-        for h in range(chain_len):
-            bid = banks_order[h % 4]
-            age = rng.randint(10, 95) if rng.random() < 0.78 else rng.randint(150, 420)
-            m = b.add_account(f"{prefix}MCH-{bid[:3]}-{mule_idx:03d}", bid, "personal", f"{rng.choice(MULE_ALIASES)} {mule_idx}", age, "Personal Current", True, f"chain_{c + 1}", start_t)
-            chain_nodes.append(m)
-            mule_idx += 1
-        episodes = rng.randint(2, 3)
-        for ep in range(episodes):
+        chain_nodes = [
+            b.add_account(banks_order[h % 4], "personal", rng.choice(NEUTRAL_ENTITY_NAMES), rng.randint(10, 95) if rng.random() < 0.78 else rng.randint(150, 420), "Personal Current", True, f"chain_{c + 1}", start_t)
+            for h in range(chain_len)
+        ]
+        for ep in range(rng.randint(2, 3)):
             t = start_t + timedelta(days=ep, hours=rng.randint(0, 6))
-            feeder = rng.choice(personal)
             amt = _rupees_to_paise(rng.randint(18000, 62000))
-            b.add_tx(feeder.account_id, chain_nodes[0].account_id, amt, t, "IMPS", "Payment")
+            b.add_tx(rng.choice(personal).account_id, chain_nodes[0].account_id, amt, t, "IMPS", "Payment")
             for h in range(chain_len - 1):
-                dwell = rng.randint(15, 110)
-                t += timedelta(minutes=dwell)
+                t += timedelta(minutes=rng.randint(15, 110))
                 amt = int(amt * rng.uniform(0.92, 0.985))
                 b.add_tx(chain_nodes[h].account_id, chain_nodes[h + 1].account_id, amt, t, rng.choice(["IMPS", "UPI"]), "Onward")
-            # Optional return leg creates subtle cross-bank loop
             if ep == 1 and rng.random() < 0.7:
                 t += timedelta(minutes=rng.randint(25, 90))
                 b.add_tx(chain_nodes[-1].account_id, chain_nodes[0].account_id, int(amt * rng.uniform(0.85, 0.96)), t, "IMPS", "Settle")
 
-    # Planted fan-in / fan-out clusters
+    # Planted fan-in/out clusters
     for f in range(n_fan_clusters):
         hub_bank = BANK_IDS[f % 4]
         start_t = SIM_START + timedelta(days=rng.randint(1, 3), hours=rng.randint(3, 14))
-        hub_acc = b.add_account(f"{prefix}MFH-{hub_bank[:3]}-{mule_idx:03d}", hub_bank, "personal", f"{rng.choice(MULE_ALIASES)} Hub {mule_idx}", rng.randint(12, 85), "Personal Current", True, f"fan_{f + 1}", start_t)
-        mule_idx += 1
+        hub_acc = b.add_account(hub_bank, "personal", rng.choice(NEUTRAL_ENTITY_NAMES), rng.randint(12, 85), "Personal Current", True, f"fan_{f + 1}", start_t)
         n_outs = rng.randint(3, 4)
-        outs: list[Account] = []
-        for j in range(n_outs):
-            ob = BANK_IDS[(f + j + 1) % 4]
-            o_acc = b.add_account(f"{prefix}MFO-{ob[:3]}-{mule_idx:03d}", ob, "personal", f"{rng.choice(MULE_ALIASES)} Out {mule_idx}", rng.randint(12, 120), "Personal Savings", True, f"fan_{f + 1}", start_t)
-            outs.append(o_acc)
-            mule_idx += 1
+        outs = [
+            b.add_account(BANK_IDS[(f + j + 1) % 4], "personal", rng.choice(NEUTRAL_ENTITY_NAMES), rng.randint(12, 120), "Personal Savings", True, f"fan_{f + 1}", start_t)
+            for j in range(n_outs)
+        ]
         feeders = rng.sample(personal, rng.randint(4, 6))
         for ep in range(2):
             t_base = start_t + timedelta(days=ep * 2)
@@ -533,16 +519,14 @@ def generate_procedural_scenario(
             for idx, o_acc in enumerate(outs):
                 b.add_tx(hub_acc.account_id, o_acc.account_id, int(total_in * 0.94 * (w[idx] / ws)), out_t + timedelta(minutes=idx * 12), "IMPS", "Split payout")
 
-    # Planted closed loops across banks
+    # Closed loops
     for lp in range(n_loops):
         start_t = SIM_START + timedelta(days=rng.randint(1, 3), hours=rng.randint(1, 14))
         size = rng.choice([3, 4])
-        lnodes: list[Account] = []
-        for j in range(size):
-            bid = BANK_IDS[(lp + j) % 4]
-            ln = b.add_account(f"{prefix}MLC-{bid[:3]}-{mule_idx:03d}", bid, "personal", f"{rng.choice(MULE_ALIASES)} Loop {mule_idx}", rng.randint(18, 130), "Personal Current", True, f"loop_{lp + 1}", start_t)
-            lnodes.append(ln)
-            mule_idx += 1
+        lnodes = [
+            b.add_account(BANK_IDS[(lp + j) % 4], "personal", rng.choice(NEUTRAL_ENTITY_NAMES), rng.randint(18, 130), "Personal Current", True, f"loop_{lp + 1}", start_t)
+            for j in range(size)
+        ]
         for r in range(rng.randint(2, 3)):
             t = start_t + timedelta(days=r, minutes=rng.randint(0, 120))
             amt = _rupees_to_paise(rng.randint(16000, 38000))
@@ -551,23 +535,19 @@ def generate_procedural_scenario(
                 amt = int(amt * rng.uniform(0.93, 0.985))
                 t += timedelta(minutes=rng.randint(22, 70))
 
-    # Low-signal planted mule accounts (deliberately stealthy: slower dwell, smaller/jittered amounts)
+    # Low-signal stealth mule pairs
     for ls in range(n_low_signal_pairs):
         start_t = SIM_START + timedelta(days=1, hours=rng.randint(0, 18))
-        b1, b2 = BANK_IDS[ls % 4], BANK_IDS[(ls + 1) % 4]
-        a1 = b.add_account(f"{prefix}MLS-{b1[:3]}-{mule_idx:03d}", b1, "personal", _rand_name(rng), rng.randint(210, 620), "Retail Personal", True, f"low_signal_{ls + 1}", start_t)
-        mule_idx += 1
-        a2 = b.add_account(f"{prefix}MLS-{b2[:3]}-{mule_idx:03d}", b2, "personal", _rand_name(rng), rng.randint(240, 720), "Retail Personal", True, f"low_signal_{ls + 1}", start_t)
-        mule_idx += 1
+        a1 = b.add_account(BANK_IDS[ls % 4], "personal", _rand_name(rng), rng.randint(210, 620), "Retail Personal", True, f"low_signal_{ls + 1}", start_t)
+        a2 = b.add_account(BANK_IDS[(ls + 1) % 4], "personal", _rand_name(rng), rng.randint(240, 720), "Retail Personal", True, f"low_signal_{ls + 1}", start_t)
         for k in range(2):
             t = start_t + timedelta(days=k * 2 + 1)
             amt = _rupees_to_paise(rng.randint(6000, 14000))
             b.add_tx(rng.choice(personal).account_id, a1.account_id, amt, t, "UPI", "Transfer")
             b.add_tx(a1.account_id, a2.account_id, int(amt * rng.uniform(0.55, 0.80)), t + timedelta(hours=rng.randint(24, 44)), "UPI", "Transfer")
 
-    # Merchant traffic (scaled down per-merchant slightly for benchmark_1k to hit ~10k total tx cleanly)
-    m_daily_hi = 10 if not is_benchmark else 5
-    m_daily_lo = 4 if not is_benchmark else 2
+    # Regular merchants
+    m_daily_lo, m_daily_hi = (3, 6) if is_benchmark else (4, 10)
     for merch in merchants:
         hub = hubs[BANK_IDS.index(merch.bank_id)]
         buyers = rng.sample(personal, min(len(personal), 24))
@@ -575,14 +555,13 @@ def generate_procedural_scenario(
             ds = SIM_START + timedelta(days=day)
             daily_sum = 0
             for _ in range(rng.randint(m_daily_lo, m_daily_hi)):
-                buyer = rng.choice(buyers)
                 amt = _rupees_to_paise(rng.randint(250, 3400))
                 daily_sum += amt
-                b.add_tx(buyer.account_id, merch.account_id, amt, ds + timedelta(hours=rng.randint(3, 16), minutes=rng.randint(0, 59)), "UPI", "Purchase")
+                b.add_tx(rng.choice(buyers).account_id, merch.account_id, amt, ds + timedelta(hours=rng.randint(3, 16), minutes=rng.randint(0, 59)), "UPI", "Purchase")
             if daily_sum > 0:
                 b.add_tx(merch.account_id, hub.account_id, int(daily_sum * rng.uniform(0.89, 0.96)), ds + timedelta(hours=18, minutes=rng.randint(10, 50)), "NEFT", "Settlement")
 
-    # Hard legitimate merchants (flash sale burst + faster supplier payout)
+    # Hard legitimate merchants
     for hmerch in hard_merchants:
         hub = hubs[BANK_IDS.index(hmerch.bank_id)]
         buyers = rng.sample(personal, min(len(personal), 22))
@@ -592,26 +571,21 @@ def generate_procedural_scenario(
             n_tx = rng.randint(9, 14) if day == burst_day else rng.randint(1, 3)
             daily_sum = 0
             for _ in range(n_tx):
-                buyer = rng.choice(buyers)
                 amt = _rupees_to_paise(rng.randint(900, 4800))
                 daily_sum += amt
-                b.add_tx(buyer.account_id, hmerch.account_id, amt, ds + timedelta(hours=rng.randint(5, 13), minutes=rng.randint(0, 59)), "UPI", "Sale checkout")
+                b.add_tx(rng.choice(buyers).account_id, hmerch.account_id, amt, ds + timedelta(hours=rng.randint(5, 13), minutes=rng.randint(0, 59)), "UPI", "Sale checkout")
             if daily_sum > 0:
-                ch = "IMPS" if day == burst_day else "NEFT"
-                hr = 15 if day == burst_day else 19
-                b.add_tx(hmerch.account_id, hub.account_id, int(daily_sum * rng.uniform(0.86, 0.95)), ds + timedelta(hours=hr, minutes=rng.randint(0, 45)), ch, "Supplier payout")
+                b.add_tx(hmerch.account_id, hub.account_id, int(daily_sum * rng.uniform(0.86, 0.95)), ds + timedelta(hours=15 if day == burst_day else 19, minutes=rng.randint(0, 45)), "IMPS" if day == burst_day else "NEFT", "Supplier payout")
 
-    # A couple of hard legitimate personal accounts (one-off house deposit pass-through)
+    # Hard legitimate personal accounts (one-off deposit pass-through)
     for idx in range(min(4, max(1, n_personal // 60))):
-        p_mid = personal[idx]
-        p_src = personal[-1 - idx]
-        p_dst = personal[-10 - idx]
+        p_mid, p_src, p_dst = personal[idx], personal[-1 - idx], personal[-10 - idx]
         t = SIM_START + timedelta(days=rng.randint(2, 5), hours=8)
         amt = _rupees_to_paise(rng.randint(22000, 45000))
         b.add_tx(p_src.account_id, p_mid.account_id, amt, t, "IMPS", "Family support")
         b.add_tx(p_mid.account_id, p_dst.account_id, int(amt * 0.90), t + timedelta(minutes=rng.randint(60, 180)), "IMPS", "Rent advance")
 
-    # Background normal P2P transactions
+    # Background normal P2P traffic
     for _ in range(bg_tx_count):
         s = rng.choice(personal)
         d = rng.choice(personal)
@@ -620,21 +594,191 @@ def generate_procedural_scenario(
         amt = _rupees_to_paise(rng.choice([300, 500, 850, 1200, 1750, 2400, 3500, 5000, 7500]) * rng.uniform(0.8, 1.2))
         b.add_tx(s.account_id, d.account_id, amt, _rand_ts(rng, SIM_START, SIM_END), rng.choice(["UPI", "UPI", "IMPS", "NEFT"]), "Personal")
 
-    b.transactions.sort(key=lambda t: (t.timestamp, t.transaction_id))
-
+    accounts, transactions, gt = b.finalize_canonical()
     return GeneratedScenario(
         scenario_id=scenario_id,
         name=name,
         description=description,
         seed=seed,
+        schema_version=SCHEMA_VERSION,
         is_evaluation=is_evaluation,
         is_benchmark=is_benchmark,
+        is_blind_challenge=False,
         start_time=_iso(SIM_START),
         end_time=_iso(SIM_END),
         default_at=_iso(SIM_END),
-        accounts=b.accounts,
-        transactions=b.transactions,
-        ground_truth=list(b.gt_map.values()),
+        accounts=accounts,
+        transactions=transactions,
+        ground_truth=gt,
+    )
+
+
+def generate_challenge_blind() -> GeneratedScenario:
+    """Novelty C — Independent Blind Merchant Challenge cohort (seed 314159).
+
+    Constructed with genuinely harder overlapping distributions:
+      - New legitimate businesses (35-95 days old) with sparse prior history
+      - Flash-sale bursts with rapid same-day IMPS supplier settlements (60-150 min dwell)
+      - Concentrated wholesale B2B merchants (only 4-7 buyers, ₹6k-₹18k tickets)
+      - Planted mules with mixed older tenure (250-650 days) and realistic timing jitter
+    """
+    sid = "challenge_blind"
+    seed = 314159
+    b = _ScenarioBuilder(sid, seed)
+    rng = b.rng
+
+    hubs = [
+        b.add_account(bid, "settlement_hub", f"{BANK_MAP[bid].short_name} Clearing Hub", rng.randint(1000, 1600), "Clearing", pattern_id="settlement_hub")
+        for bid in BANK_IDS
+    ]
+    personal = [
+        b.add_account(BANK_IDS[i % 4], "personal", _rand_name(rng), rng.randint(80, 1100), "Personal", pattern_id="normal")
+        for i in range(180)
+    ]
+
+    # Diverse legitimate merchants (regular, new sparse, rapid-settle flash sale, concentrated B2B wholesale)
+    legit_regular = [
+        b.add_account(BANK_IDS[i % 4], "merchant", f"{NEUTRAL_ENTITY_NAMES[i]}", rng.randint(500, 1200), "Retail", pattern_id="legit_regular")
+        for i in range(10)
+    ]
+    legit_sparse_new = [
+        b.add_account(BANK_IDS[i % 4], "merchant", f"{NEUTRAL_ENTITY_NAMES[10 + i]}", rng.randint(35, 95), "New Business", pattern_id="hard_legit_new_sparse")
+        for i in range(4)
+    ]
+    legit_rapid_settle = [
+        b.add_account(BANK_IDS[(i + 1) % 4], "merchant", f"{NEUTRAL_ENTITY_NAMES[14 + i]}", rng.randint(120, 420), "Flash Retail", pattern_id="hard_legit_rapid_settle")
+        for i in range(4)
+    ]
+    legit_wholesale = [
+        b.add_account(BANK_IDS[(i + 2) % 4], "merchant", f"{NEUTRAL_ENTITY_NAMES[18 - i]}", rng.randint(240, 900), "Wholesale B2B", pattern_id="hard_legit_wholesale")
+        for i in range(4)
+    ]
+
+    # Regular retail
+    for merch in legit_regular:
+        hub = hubs[BANK_IDS.index(merch.bank_id)]
+        buyers = rng.sample(personal, 24)
+        for day in range(7):
+            ds = SIM_START + timedelta(days=day)
+            daily_sum = 0
+            for _ in range(rng.randint(5, 9)):
+                amt = _rupees_to_paise(rng.randint(350, 3200))
+                daily_sum += amt
+                b.add_tx(rng.choice(buyers).account_id, merch.account_id, amt, ds + timedelta(hours=rng.randint(4, 15), minutes=rng.randint(0, 59)), "UPI", "Order")
+            b.add_tx(merch.account_id, hub.account_id, int(daily_sum * 0.93), ds + timedelta(hours=18, minutes=30), "NEFT", "Batch settlement")
+
+    # Hard new sparse merchants (young tenure, sudden launch day spike)
+    for merch in legit_sparse_new:
+        hub = hubs[BANK_IDS.index(merch.bank_id)]
+        buyers = rng.sample(personal, 16)
+        for day in range(4, 7):
+            ds = SIM_START + timedelta(days=day)
+            daily_sum = 0
+            for _ in range(rng.randint(6, 10)):
+                amt = _rupees_to_paise(rng.randint(800, 4200))
+                daily_sum += amt
+                b.add_tx(rng.choice(buyers).account_id, merch.account_id, amt, ds + timedelta(hours=rng.randint(6, 13), minutes=rng.randint(0, 59)), "UPI", "Launch sale")
+            b.add_tx(merch.account_id, hub.account_id, int(daily_sum * 0.91), ds + timedelta(hours=17, minutes=20), "IMPS", "Merchant settle")
+
+    # Hard rapid-settlement flash-sale merchants (fast IMPS supplier payout 65-140m after sale!)
+    for merch in legit_rapid_settle:
+        hub = hubs[BANK_IDS.index(merch.bank_id)]
+        buyers = rng.sample(personal, 14)
+        for day in (2, 4, 5):
+            ds = SIM_START + timedelta(days=day, hours=7)
+            daily_sum = 0
+            last_t = ds
+            for idx in range(rng.randint(5, 8)):
+                amt = _rupees_to_paise(rng.randint(1500, 5800))
+                daily_sum += amt
+                last_t = ds + timedelta(minutes=idx * 22)
+                b.add_tx(rng.choice(buyers).account_id, merch.account_id, amt, last_t, "UPI", "Checkout")
+            b.add_tx(merch.account_id, hub.account_id, int(daily_sum * 0.92), last_t + timedelta(minutes=rng.randint(65, 135)), "IMPS", "Rapid vendor payout")
+
+    # Hard concentrated B2B wholesale (few buyers, high ticket ₹6k–₹18k — overlaps strongly with mule hubs!)
+    for merch in legit_wholesale:
+        hub = hubs[BANK_IDS.index(merch.bank_id)]
+        suppliers = rng.sample(personal, rng.randint(4, 6))
+        for day in (1, 3, 5):
+            ds = SIM_START + timedelta(days=day, hours=8)
+            daily_sum = 0
+            for idx, sup in enumerate(suppliers):
+                amt = _rupees_to_paise(rng.randint(6500, 17500))
+                daily_sum += amt
+                b.add_tx(sup.account_id, merch.account_id, amt, ds + timedelta(minutes=idx * 35), "IMPS", "Wholesale invoice")
+            b.add_tx(merch.account_id, hub.account_id, int(daily_sum * 0.94), ds + timedelta(hours=3, minutes=15), "NEFT", "Supplier clear")
+
+    # Planted suspicious patterns (including aged compromised accounts & mixed dwell jitter)
+    for c in range(4):
+        banks_order = BANK_IDS.copy()
+        rng.shuffle(banks_order)
+        start_t = SIM_START + timedelta(days=rng.randint(1, 2), hours=rng.randint(4, 12))
+        nodes = [
+            b.add_account(banks_order[h % 4], "personal", rng.choice(NEUTRAL_ENTITY_NAMES), rng.randint(250, 680) if h == 0 else rng.randint(18, 120), "Current", True, f"blind_chain_{c + 1}", start_t)
+            for h in range(4)
+        ]
+        for ep in range(3):
+            t = start_t + timedelta(days=ep, hours=rng.randint(0, 5))
+            amt = _rupees_to_paise(rng.randint(20000, 55000))
+            b.add_tx(rng.choice(personal).account_id, nodes[0].account_id, amt, t, "IMPS", "Settlement ref")
+            for h in range(3):
+                t += timedelta(minutes=rng.randint(18, 125))
+                amt = int(amt * rng.uniform(0.90, 0.98))
+                b.add_tx(nodes[h].account_id, nodes[h + 1].account_id, amt, t, rng.choice(["IMPS", "UPI"]), "Onward")
+            if ep == 2:
+                b.add_tx(nodes[3].account_id, nodes[0].account_id, int(amt * 0.92), t + timedelta(minutes=45), "IMPS", "Return")
+
+    # Merchant-like planted mule accounts (many small inflows, rapid cross-bank split exits!)
+    for m_idx in range(3):
+        start_t = SIM_START + timedelta(days=2, hours=m_idx * 3)
+        hub_m = b.add_account(BANK_IDS[m_idx % 4], "merchant", rng.choice(NEUTRAL_ENTITY_NAMES), rng.randint(180, 520), "Online Store", True, f"blind_merchant_mule_{m_idx + 1}", start_t)
+        exits = [
+            b.add_account(BANK_IDS[(m_idx + 1) % 4], "personal", rng.choice(NEUTRAL_ENTITY_NAMES), rng.randint(14, 65), "Personal", True, f"blind_merchant_mule_{m_idx + 1}", start_t),
+            b.add_account(BANK_IDS[(m_idx + 2) % 4], "personal", rng.choice(NEUTRAL_ENTITY_NAMES), rng.randint(14, 65), "Personal", True, f"blind_merchant_mule_{m_idx + 1}", start_t),
+        ]
+        feeders = rng.sample(personal, 10)
+        for ep in range(2):
+            tb = start_t + timedelta(days=ep * 2, hours=5)
+            tot = 0
+            for idx, fd in enumerate(feeders):
+                amt = _rupees_to_paise(rng.randint(2500, 6200))
+                tot += amt
+                b.add_tx(fd.account_id, hub_m.account_id, amt, tb + timedelta(minutes=idx * 12), "UPI", "Order")
+            # Rapid split exit to personal accounts across banks (NOT batched daily clearing!)
+            b.add_tx(hub_m.account_id, exits[0].account_id, int(tot * 0.48), tb + timedelta(minutes=130), "IMPS", "Transfer")
+            b.add_tx(hub_m.account_id, exits[1].account_id, int(tot * 0.47), tb + timedelta(minutes=142), "IMPS", "Transfer")
+            b.add_tx(exits[0].account_id, exits[1].account_id, int(tot * 0.35), tb + timedelta(minutes=185), "IMPS", "Bounce")
+            b.add_tx(exits[1].account_id, hub_m.account_id, int(tot * 0.31), tb + timedelta(minutes=215), "IMPS", "Loop")
+
+    # Background P2P
+    for _ in range(880):
+        s, d = rng.choice(personal), rng.choice(personal)
+        if s.account_id == d.account_id:
+            continue
+        amt = _rupees_to_paise(rng.choice([300, 500, 900, 1400, 2200, 3400, 4800, 7200]) * rng.uniform(0.82, 1.18))
+        b.add_tx(s.account_id, d.account_id, amt, _rand_ts(rng, SIM_START, SIM_END), rng.choice(["UPI", "UPI", "IMPS", "NEFT"]), "Transfer")
+
+    accounts, transactions, gt = b.finalize_canonical()
+    return GeneratedScenario(
+        scenario_id=sid,
+        name="Blind Merchant Challenge Cohort (v2)",
+        description=(
+            "Independent seed 314159 stress cohort featuring new sparse merchants, rapid-settlement flash sales, "
+            "concentrated B2B wholesale vendors, aged compromised mules, and merchant-fronted mule loops."
+        ),
+        seed=seed,
+        schema_version=SCHEMA_VERSION,
+        is_evaluation=True,
+        is_benchmark=False,
+        is_blind_challenge=True,
+        start_time=_iso(SIM_START),
+        end_time=_iso(SIM_END),
+        default_at=_iso(SIM_END),
+        accounts=accounts,
+        transactions=transactions,
+        ground_truth=gt,
+        hero_merchant_id=legit_wholesale[0].account_id,
+        hero_flash_merchant_id=legit_rapid_settle[0].account_id,
     )
 
 
@@ -644,7 +788,7 @@ def build_all_scenarios() -> list[GeneratedScenario]:
         generate_procedural_scenario(
             scenario_id="eval_dev",
             name="Development Calibration Set",
-            description="Seed 101 calibration scenario used to tune signal weights and train the optional Isolation Forest without labels.",
+            description="Seed 101 calibration scenario used to tune/freeze operational policy and train the experimental Isolation Forest without labels.",
             seed=101,
             n_personal=200,
             n_merchants=18,
@@ -659,7 +803,7 @@ def build_all_scenarios() -> list[GeneratedScenario]:
         generate_procedural_scenario(
             scenario_id="eval_heldout",
             name="Held-Out Evaluation Set (Seed 2026)",
-            description="Independent held-out synthetic scenario with different IDs, amounts, timings, and overlapping distributions.",
+            description="Independent held-out synthetic scenario with opaque account IDs and overlapping distributions.",
             seed=2026,
             n_personal=220,
             n_merchants=20,
@@ -686,9 +830,10 @@ def build_all_scenarios() -> list[GeneratedScenario]:
             bg_tx_count=1100,
             is_evaluation=True,
         ),
+        generate_challenge_blind(),
         generate_procedural_scenario(
             scenario_id="benchmark_1k",
-            name="Scale Benchmark (~1,000 Accounts / ~10,000 Tx)",
+            name="Scale Benchmark (~1,005 Accounts / ~10,000 Tx)",
             description="Large synthetic benchmark verifying end-to-end graph construction and scoring latency under 2 seconds.",
             seed=9001,
             n_personal=840,
@@ -698,7 +843,7 @@ def build_all_scenarios() -> list[GeneratedScenario]:
             n_loops=5,
             n_low_signal_pairs=5,
             n_hard_merchants=8,
-            bg_tx_count=6200,
+            bg_tx_count=7250,
             is_evaluation=True,
             is_benchmark=True,
         ),

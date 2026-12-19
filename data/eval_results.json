@@ -1,19 +1,36 @@
 {
-  "generated_at_utc": "2026-12-19T13:48:35Z",
-  "frozen_threshold": 55.0,
+  "schema_version": "v2.0",
+  "policy_version": "v2.0",
+  "generated_at_utc": "2026-12-19T14:40:59Z",
+  "frozen_score_threshold": 55.0,
+  "frozen_operational_threshold": 65.0,
+  "determinism_check": {
+    "checked": true,
+    "hash_seeds": [
+      "1",
+      "424242"
+    ],
+    "identical": true
+  },
   "hero_demo_checks": {
     "INDUS": {
+      "hero_account_id": "MT-I-5816",
       "hero_mule_score": 62.5,
       "hero_mule_level": "monitor",
+      "hero_merchant_id": "MT-K-9708",
       "hero_merchant_score": 0.0,
+      "flash_merchant_id": "MT-I-8348",
       "flash_merchant_score": 0.05,
       "hidden_external_tx": 685,
       "visible_tx": 500
     },
     "shared": {
+      "hero_account_id": "MT-I-5816",
       "hero_mule_score": 88.07,
       "hero_mule_level": "high",
+      "hero_merchant_id": "MT-K-9708",
       "hero_merchant_score": 0.0,
+      "flash_merchant_id": "MT-I-8348",
       "flash_merchant_score": 0.05,
       "hidden_external_tx": 0,
       "visible_tx": 1185
@@ -21,305 +38,689 @@
   },
   "evaluations": {
     "eval_dev": {
+      "schema_version": "v2.0",
       "dataset_id": "eval_dev",
       "seed": 101,
       "at": "2026-12-17T00:00:00Z",
       "threshold": 55.0,
-      "account_count": 269,
-      "transaction_count": 2226,
-      "total_positives": 44,
+      "is_exploratory_threshold": false,
+      "operational_threshold": 65.0,
+      "policy_version": "v2.0",
+      "account_count": 267,
+      "transaction_count": 2204,
+      "total_positives": 42,
       "total_negatives": 225,
       "merchant_count": 21,
       "runtime_info": {
         "python": "3.12.8",
         "platform": "Windows 11",
         "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
-        "timing_note": "pipeline_compute_ms isolates graph+feature+scoring; api_response_ms includes multi-seed summary & serialization."
+        "if_fit_ms": "159.36",
+        "timing_note": "pipeline_compute_ms isolates graph+feature+scoring; api_response_ms includes ablations, multi-seed, timeline & serialization."
       },
-      "api_response_ms": 1022.07,
+      "api_response_ms": 2857.38,
       "modes": [
         {
           "mode": "local_rules_baseline",
           "label": "Local Rules Baseline",
-          "description": "Simple volume, tx count, and 6h burst rules on each account's home-bank view (no graph context or merchant offset).",
+          "description": "Volume, tx count, and 6h burst rules on home-bank view (no graph or merchant offset).",
+          "policy_type": "score_threshold",
           "threshold": 50.0,
+          "family_gate_applied": false,
           "confusion_matrix": {
-            "tp": 17,
-            "fp": 45,
-            "tn": 180,
-            "fn": 27
+            "tp": 14,
+            "fp": 44,
+            "tn": 181,
+            "fn": 28
           },
-          "precision": 0.2742,
-          "recall": 0.3864,
-          "f1": 0.3208,
-          "false_positive_rate": 0.2,
+          "precision": 0.2414,
+          "recall": 0.3333,
+          "f1": 0.28,
+          "false_positive_rate": 0.1956,
           "merchant_total": 21,
           "merchant_false_positives": 21,
           "merchant_fpr": 1.0,
-          "total_positives": 44,
+          "total_positives": 42,
           "total_negatives": 225,
-          "flagged_count": 62,
-          "compute_latency_ms": 0.38,
-          "matched_budget_k": 40,
-          "matched_budget_precision": 0.125,
-          "matched_budget_recall": 0.1136,
+          "flagged_count": 58,
+          "compute_latency_ms": 0.32,
+          "matched_budget_k": 49,
+          "matched_budget_precision": 0.2449,
+          "matched_budget_recall": 0.2857,
+          "tie_policy": "neutral_sha256_account_id",
           "pr_curve": [
             {
               "threshold": 15.0,
-              "precision": 0.1401,
-              "recall": 0.8182
+              "precision": 0.1473,
+              "recall": 0.9048
             },
             {
               "threshold": 25.0,
-              "precision": 0.125,
-              "recall": 0.5909
+              "precision": 0.1368,
+              "recall": 0.6905
             },
             {
               "threshold": 35.0,
-              "precision": 0.1724,
-              "recall": 0.5682
+              "precision": 0.1544,
+              "recall": 0.5
             },
             {
               "threshold": 45.0,
-              "precision": 0.2439,
-              "recall": 0.4545
+              "precision": 0.2073,
+              "recall": 0.4048
             },
             {
               "threshold": 55.0,
-              "precision": 0.125,
-              "recall": 0.1136
+              "precision": 0.1591,
+              "recall": 0.1667
             },
             {
               "threshold": 65.0,
-              "precision": 0.0938,
-              "recall": 0.0682
+              "precision": 0.1,
+              "recall": 0.0714
             },
             {
               "threshold": 75.0,
-              "precision": 0.1,
-              "recall": 0.0682
+              "precision": 0.1034,
+              "recall": 0.0714
             },
             {
               "threshold": 85.0,
-              "precision": 0.1071,
-              "recall": 0.0682
+              "precision": 0.1111,
+              "recall": 0.0714
+            }
+          ]
+        },
+        {
+          "mode": "local_behavioral_baseline",
+          "label": "Local Behavioral Baseline",
+          "description": "Stronger home-bank pass-through, velocity, concentration & retail offset (no multi-bank graph).",
+          "policy_type": "score_threshold",
+          "threshold": 55.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 22,
+            "fp": 14,
+            "tn": 211,
+            "fn": 20
+          },
+          "precision": 0.6111,
+          "recall": 0.5238,
+          "f1": 0.5641,
+          "false_positive_rate": 0.0622,
+          "merchant_total": 21,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 42,
+          "total_negatives": 225,
+          "flagged_count": 36,
+          "compute_latency_ms": 0.35,
+          "matched_budget_k": 49,
+          "matched_budget_precision": 0.449,
+          "matched_budget_recall": 0.5238,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1381,
+              "recall": 0.6905
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.1551,
+              "recall": 0.6905
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.2143,
+              "recall": 0.5714
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.3239,
+              "recall": 0.5476
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.6111,
+              "recall": 0.5238
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.8261,
+              "recall": 0.4524
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.9474,
+              "recall": 0.4286
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.3095
             }
           ]
         },
         {
           "mode": "local_graph_aware",
           "label": "Local Graph-Aware",
-          "description": "Explainable graph & behavioral engine evaluated strictly on each account's home-bank transaction visibility.",
+          "description": "Full explainable graph & behavioral engine evaluated strictly on home-bank visibility.",
+          "policy_type": "score_threshold",
           "threshold": 55.0,
+          "family_gate_applied": false,
           "confusion_matrix": {
-            "tp": 27,
-            "fp": 0,
-            "tn": 225,
+            "tp": 25,
+            "fp": 3,
+            "tn": 222,
             "fn": 17
           },
-          "precision": 1.0,
-          "recall": 0.6136,
-          "f1": 0.7605,
-          "false_positive_rate": 0.0,
+          "precision": 0.8929,
+          "recall": 0.5952,
+          "f1": 0.7143,
+          "false_positive_rate": 0.0133,
           "merchant_total": 21,
           "merchant_false_positives": 0,
           "merchant_fpr": 0.0,
-          "total_positives": 44,
+          "total_positives": 42,
           "total_negatives": 225,
-          "flagged_count": 27,
-          "compute_latency_ms": 92.04,
-          "matched_budget_k": 40,
-          "matched_budget_precision": 0.7,
-          "matched_budget_recall": 0.6364,
+          "flagged_count": 28,
+          "compute_latency_ms": 71.58,
+          "matched_budget_k": 49,
+          "matched_budget_precision": 0.551,
+          "matched_budget_recall": 0.6429,
+          "tie_policy": "neutral_sha256_account_id",
           "pr_curve": [
             {
               "threshold": 15.0,
-              "precision": 0.1793,
-              "recall": 0.75
+              "precision": 0.1808,
+              "recall": 0.7619
             },
             {
               "threshold": 25.0,
-              "precision": 0.2712,
-              "recall": 0.7273
+              "precision": 0.2542,
+              "recall": 0.7143
             },
             {
               "threshold": 35.0,
-              "precision": 0.5263,
-              "recall": 0.6818
+              "precision": 0.4286,
+              "recall": 0.6429
             },
             {
               "threshold": 45.0,
-              "precision": 0.8235,
-              "recall": 0.6364
+              "precision": 0.6944,
+              "recall": 0.5952
             },
             {
               "threshold": 55.0,
-              "precision": 1.0,
-              "recall": 0.6136
+              "precision": 0.8929,
+              "recall": 0.5952
             },
             {
               "threshold": 65.0,
-              "precision": 1.0,
-              "recall": 0.3864
+              "precision": 0.9412,
+              "recall": 0.381
             },
             {
               "threshold": 75.0,
               "precision": 1.0,
-              "recall": 0.0227
+              "recall": 0.0238
             },
             {
               "threshold": 85.0,
               "precision": 1.0,
-              "recall": 0.0
+              "recall": 0.0238
             }
           ]
         },
         {
           "mode": "cross_bank_graph_aware",
           "label": "Cross-Bank Graph-Aware",
-          "description": "Same explainable engine with shared cross-bank visibility across all four participating banks.",
+          "description": "Same explainable engine with shared cross-bank visibility across all four fictional banks.",
+          "policy_type": "score_threshold",
           "threshold": 55.0,
+          "family_gate_applied": false,
           "confusion_matrix": {
-            "tp": 37,
-            "fp": 3,
-            "tn": 222,
-            "fn": 7
+            "tp": 36,
+            "fp": 13,
+            "tn": 212,
+            "fn": 6
           },
-          "precision": 0.925,
-          "recall": 0.8409,
-          "f1": 0.8809,
-          "false_positive_rate": 0.0133,
+          "precision": 0.7347,
+          "recall": 0.8571,
+          "f1": 0.7912,
+          "false_positive_rate": 0.0578,
           "merchant_total": 21,
           "merchant_false_positives": 0,
           "merchant_fpr": 0.0,
-          "total_positives": 44,
+          "total_positives": 42,
           "total_negatives": 225,
-          "flagged_count": 40,
-          "compute_latency_ms": 41.33,
-          "matched_budget_k": 40,
-          "matched_budget_precision": 0.925,
-          "matched_budget_recall": 0.8409,
+          "flagged_count": 49,
+          "compute_latency_ms": 85.77,
+          "matched_budget_k": 49,
+          "matched_budget_precision": 0.7347,
+          "matched_budget_recall": 0.8571,
+          "tie_policy": "neutral_sha256_account_id",
           "pr_curve": [
             {
               "threshold": 15.0,
-              "precision": 0.2011,
-              "recall": 0.8636
+              "precision": 0.1967,
+              "recall": 0.8571
             },
             {
               "threshold": 25.0,
-              "precision": 0.2969,
-              "recall": 0.8636
+              "precision": 0.2553,
+              "recall": 0.8571
             },
             {
               "threshold": 35.0,
-              "precision": 0.4222,
-              "recall": 0.8636
+              "precision": 0.4,
+              "recall": 0.8571
             },
             {
               "threshold": 45.0,
-              "precision": 0.6607,
-              "recall": 0.8409
+              "precision": 0.5625,
+              "recall": 0.8571
             },
             {
               "threshold": 55.0,
-              "precision": 0.925,
-              "recall": 0.8409
+              "precision": 0.7347,
+              "recall": 0.8571
             },
             {
               "threshold": 65.0,
-              "precision": 0.9487,
-              "recall": 0.8409
+              "precision": 0.9459,
+              "recall": 0.8333
             },
             {
               "threshold": 75.0,
               "precision": 1.0,
-              "recall": 0.5227
+              "recall": 0.5952
             },
             {
               "threshold": 85.0,
               "precision": 1.0,
-              "recall": 0.3182
+              "recall": 0.4286
             }
           ]
         },
         {
           "mode": "isolation_forest",
           "label": "Isolation Forest (Experimental)",
-          "description": "Unsupervised anomaly model trained on eval_dev features with zero ground-truth labels; reported independently.",
+          "description": "Unsupervised anomaly model trained on canonically sorted eval_dev features (zero labels).",
+          "policy_type": "score_threshold",
           "threshold": 60.0,
+          "family_gate_applied": false,
           "confusion_matrix": {
-            "tp": 13,
-            "fp": 12,
-            "tn": 213,
-            "fn": 31
+            "tp": 14,
+            "fp": 26,
+            "tn": 199,
+            "fn": 28
           },
-          "precision": 0.52,
-          "recall": 0.2955,
-          "f1": 0.3768,
-          "false_positive_rate": 0.0533,
+          "precision": 0.35,
+          "recall": 0.3333,
+          "f1": 0.3414,
+          "false_positive_rate": 0.1156,
           "merchant_total": 21,
-          "merchant_false_positives": 5,
-          "merchant_fpr": 0.2381,
-          "total_positives": 44,
+          "merchant_false_positives": 15,
+          "merchant_fpr": 0.7143,
+          "total_positives": 42,
           "total_negatives": 225,
-          "flagged_count": 25,
-          "compute_latency_ms": 311.57,
-          "matched_budget_k": 40,
-          "matched_budget_precision": 0.475,
-          "matched_budget_recall": 0.4318,
+          "flagged_count": 40,
+          "compute_latency_ms": 166.54,
+          "matched_budget_k": 49,
+          "matched_budget_precision": 0.3469,
+          "matched_budget_recall": 0.4048,
+          "tie_policy": "neutral_sha256_account_id",
           "pr_curve": [
             {
               "threshold": 15.0,
-              "precision": 0.2543,
+              "precision": 0.2577,
               "recall": 1.0
             },
             {
               "threshold": 25.0,
-              "precision": 0.386,
+              "precision": 0.3333,
               "recall": 1.0
             },
             {
               "threshold": 35.0,
-              "precision": 0.4337,
-              "recall": 0.8182
+              "precision": 0.4286,
+              "recall": 1.0
             },
             {
               "threshold": 45.0,
-              "precision": 0.4545,
-              "recall": 0.6818
+              "precision": 0.4156,
+              "recall": 0.7619
             },
             {
               "threshold": 55.0,
-              "precision": 0.4667,
-              "recall": 0.3182
+              "precision": 0.3269,
+              "recall": 0.4048
             },
             {
               "threshold": 65.0,
-              "precision": 0.4762,
-              "recall": 0.2273
+              "precision": 0.4375,
+              "recall": 0.3333
             },
             {
               "threshold": 75.0,
-              "precision": 0.5,
-              "recall": 0.1364
+              "precision": 0.6316,
+              "recall": 0.2857
             },
             {
               "threshold": 85.0,
-              "precision": 0.5,
-              "recall": 0.0682
+              "precision": 0.4545,
+              "recall": 0.119
             }
           ]
         }
       ],
+      "operational_modes": [
+        {
+          "mode": "local_behavioral_baseline",
+          "label": "Local Behavioral Baseline",
+          "description": "Home-bank behavioral baseline with operational cutoff >=65 and >=2 families.",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 19,
+            "fp": 4,
+            "tn": 221,
+            "fn": 23
+          },
+          "precision": 0.8261,
+          "recall": 0.4524,
+          "f1": 0.5846,
+          "false_positive_rate": 0.0178,
+          "merchant_total": 21,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 42,
+          "total_negatives": 225,
+          "flagged_count": 23,
+          "compute_latency_ms": 0.35,
+          "matched_budget_k": 37,
+          "matched_budget_precision": 0.5946,
+          "matched_budget_recall": 0.5238,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.2243,
+              "recall": 0.5714
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2243,
+              "recall": 0.5714
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.2243,
+              "recall": 0.5714
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.3239,
+              "recall": 0.5476
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.6111,
+              "recall": 0.5238
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.8261,
+              "recall": 0.4524
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.9474,
+              "recall": 0.4286
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.3095
+            }
+          ]
+        },
+        {
+          "mode": "local_graph_aware",
+          "label": "Local Graph-Aware",
+          "description": "Home-bank graph engine with exact production alert gate (>=65, >=2 families).",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 16,
+            "fp": 1,
+            "tn": 224,
+            "fn": 26
+          },
+          "precision": 0.9412,
+          "recall": 0.381,
+          "f1": 0.5424,
+          "false_positive_rate": 0.0044,
+          "merchant_total": 21,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 42,
+          "total_negatives": 225,
+          "flagged_count": 17,
+          "compute_latency_ms": 71.58,
+          "matched_budget_k": 37,
+          "matched_budget_precision": 0.6757,
+          "matched_budget_recall": 0.5952,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.2158,
+              "recall": 0.7143
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2542,
+              "recall": 0.7143
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.4286,
+              "recall": 0.6429
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.6944,
+              "recall": 0.5952
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.8929,
+              "recall": 0.5952
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.9412,
+              "recall": 0.381
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.0238
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.0238
+            }
+          ]
+        },
+        {
+          "mode": "cross_bank_graph_aware",
+          "label": "Cross-Bank Graph-Aware",
+          "description": "Shared cross-bank engine with exact production alert gate (>=65, >=2 families).",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 35,
+            "fp": 2,
+            "tn": 223,
+            "fn": 7
+          },
+          "precision": 0.9459,
+          "recall": 0.8333,
+          "f1": 0.886,
+          "false_positive_rate": 0.0089,
+          "merchant_total": 21,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 42,
+          "total_negatives": 225,
+          "flagged_count": 37,
+          "compute_latency_ms": 85.77,
+          "matched_budget_k": 37,
+          "matched_budget_precision": 0.9459,
+          "matched_budget_recall": 0.8333,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.2353,
+              "recall": 0.8571
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2553,
+              "recall": 0.8571
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.4,
+              "recall": 0.8571
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.5625,
+              "recall": 0.8571
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.7347,
+              "recall": 0.8571
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.9459,
+              "recall": 0.8333
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.5952
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.4286
+            }
+          ]
+        }
+      ],
+      "ablations": [
+        {
+          "ablation_id": "no_cross_bank",
+          "label": "Without Cross-Bank Context",
+          "description": "Zeroes the 10-pt cross-bank layering family.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.619,
+          "f1": 0.7647,
+          "merchant_false_positives": 0,
+          "merchant_total": 21,
+          "flagged_count": 26,
+          "delta_f1_vs_full": -0.1213
+        },
+        {
+          "ablation_id": "no_merchant_context",
+          "label": "Without Merchant Context Offset",
+          "description": "Disables up-to-20-pt retail context reduction.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 0.9459,
+          "recall": 0.8333,
+          "f1": 0.886,
+          "merchant_false_positives": 0,
+          "merchant_total": 21,
+          "flagged_count": 37,
+          "delta_f1_vs_full": 0.0
+        },
+        {
+          "ablation_id": "no_pass_through",
+          "label": "Without Pass-Through Family",
+          "description": "Zeroes the 30-pt rapid pass-through family.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.2381,
+          "f1": 0.3846,
+          "merchant_false_positives": 0,
+          "merchant_total": 21,
+          "flagged_count": 10,
+          "delta_f1_vs_full": -0.5014
+        },
+        {
+          "ablation_id": "no_network_structure",
+          "label": "Without Network Structure",
+          "description": "Zeroes multi-hop chains, loops, and hub payout propagation.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.2857,
+          "f1": 0.4444,
+          "merchant_false_positives": 0,
+          "merchant_total": 21,
+          "flagged_count": 12,
+          "delta_f1_vs_full": -0.4416
+        },
+        {
+          "ablation_id": "no_concentration",
+          "label": "Without Concentration / Fan",
+          "description": "Zeroes fan-in/out and narrow funnel signals.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 0.9167,
+          "recall": 0.5238,
+          "f1": 0.6667,
+          "merchant_false_positives": 0,
+          "merchant_total": 21,
+          "flagged_count": 24,
+          "delta_f1_vs_full": -0.2193
+        },
+        {
+          "ablation_id": "no_velocity",
+          "label": "Without Velocity / Change",
+          "description": "Zeroes new-account velocity & burst signals.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.5952,
+          "f1": 0.7462,
+          "merchant_false_positives": 0,
+          "merchant_total": 21,
+          "flagged_count": 25,
+          "delta_f1_vs_full": -0.1398
+        }
+      ],
       "examples": [
         {
-          "account_id": "EVA-ACC-KAV-0115",
-          "display_name": "Arjun Iyer",
+          "account_id": "MT-K-9188",
+          "display_name": "Pranav Desai",
           "bank_id": "KAVRI",
           "account_type": "personal",
           "pattern_id": "normal",
           "is_planted_mule": false,
-          "score": 74.29,
+          "score": 71.98,
+          "independent_families": 4,
           "predicted_positive": true,
           "reason_codes": [
             "RAPID_PASS_THROUGH",
@@ -328,16 +729,17 @@
             "CROSS_BANK_RELAY"
           ],
           "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
+          "note": "Legitimate account triggered >=65 operational alert gate."
         },
         {
-          "account_id": "EVA-ACC-IND-0185",
-          "display_name": "Kavya Das",
-          "bank_id": "INDUS",
+          "account_id": "MT-A-4248",
+          "display_name": "Neha Bose",
+          "bank_id": "ARAV",
           "account_type": "personal",
           "pattern_id": "normal",
           "is_planted_mule": false,
-          "score": 67.04,
+          "score": 68.98,
+          "independent_families": 4,
           "predicted_positive": true,
           "reason_codes": [
             "PASS_THROUGH_RATIO",
@@ -346,92 +748,101 @@
             "CROSS_BANK_RELAY"
           ],
           "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
+          "note": "Legitimate account triggered >=65 operational alert gate."
         },
         {
-          "account_id": "EVA-ACC-SOV-0030",
-          "display_name": "Aditya Mishra",
-          "bank_id": "SOVRN",
+          "account_id": "MT-I-8857",
+          "display_name": "AmberLeaf Retail",
+          "bank_id": "INDUS",
           "account_type": "personal",
-          "pattern_id": "normal",
-          "is_planted_mule": false,
-          "score": 59.8,
-          "predicted_positive": true,
-          "reason_codes": [
-            "PASS_THROUGH_RATIO",
-            "RAPID_FAN_IN_OUT",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
-        },
-        {
-          "account_id": "EVA-MCH-ARA-009",
-          "display_name": "ApexLink Trading 9",
-          "bank_id": "ARAV",
-          "account_type": "personal",
-          "pattern_id": "chain_3",
+          "pattern_id": "chain_1",
           "is_planted_mule": true,
-          "score": 38.5,
+          "score": 55.55,
+          "independent_families": 4,
           "predicted_positive": false,
           "reason_codes": [
-            "DOWNSTREAM_HUB_PAYOUT",
-            "CROSS_BANK_RELAY",
-            "NARROW_FUNNEL_CONCENTRATION"
+            "PASS_THROUGH_RATIO",
+            "MULTI_HOP_CHAIN",
+            "NEW_ACCOUNT_HIGH_VELOCITY",
+            "CROSS_BANK_RELAY"
           ],
           "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
+          "note": "Planted mule stayed below operational alert threshold/gate."
         },
         {
-          "account_id": "EVA-MLS-KAV-043",
+          "account_id": "MT-K-7984",
           "display_name": "Diya Malhotra",
           "bank_id": "KAVRI",
           "account_type": "personal",
           "pattern_id": "low_signal_3",
           "is_planted_mule": true,
           "score": 3.17,
+          "independent_families": 0,
           "predicted_positive": false,
           "reason_codes": [
             "PASS_THROUGH_RATIO"
           ],
           "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
+          "note": "Planted mule stayed below operational alert threshold/gate."
         },
         {
-          "account_id": "EVA-MLS-ARA-044",
-          "display_name": "Aarav Agarwal",
-          "bank_id": "ARAV",
+          "account_id": "MT-S-2493",
+          "display_name": "Tanvi Verma",
+          "bank_id": "SOVRN",
           "account_type": "personal",
-          "pattern_id": "low_signal_3",
+          "pattern_id": "low_signal_2",
           "is_planted_mule": true,
           "score": 0.0,
+          "independent_families": 0,
           "predicted_positive": false,
           "reason_codes": [],
           "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
+          "note": "Planted mule stayed below operational alert threshold/gate."
         },
         {
-          "account_id": "EVA-MLS-IND-039",
-          "display_name": "Dev Choudhary",
-          "bank_id": "INDUS",
+          "account_id": "MT-K-5263",
+          "display_name": "Rahul Rao",
+          "bank_id": "KAVRI",
           "account_type": "personal",
-          "pattern_id": "low_signal_1",
+          "pattern_id": "low_signal_2",
           "is_planted_mule": true,
           "score": 0.0,
+          "independent_families": 0,
           "predicted_positive": false,
           "reason_codes": [],
           "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
+          "note": "Planted mule stayed below operational alert threshold/gate."
         },
         {
-          "account_id": "EVA-MLC-ARA-036",
-          "display_name": "DriftPeak Supplies Loop 36",
+          "account_id": "MT-A-4615",
+          "display_name": "AmberLeaf Retail",
           "bank_id": "ARAV",
           "account_type": "personal",
-          "pattern_id": "loop_3",
+          "pattern_id": "chain_3",
           "is_planted_mule": true,
-          "score": 92.5,
+          "score": 99.9,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY",
+            "DOWNSTREAM_HUB_PAYOUT",
+            "NARROW_FUNNEL_CONCENTRATION"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        },
+        {
+          "account_id": "MT-K-8235",
+          "display_name": "Malabar Fresh Co",
+          "bank_id": "KAVRI",
+          "account_type": "personal",
+          "pattern_id": "chain_3",
+          "is_planted_mule": true,
+          "score": 92.12,
+          "independent_families": 5,
           "predicted_positive": true,
           "reason_codes": [
             "RAPID_PASS_THROUGH",
@@ -441,109 +852,246 @@
             "CROSS_BANK_RELAY"
           ],
           "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
+          "note": "Detected coordinated mule account with evidence-backed signals."
         },
         {
-          "account_id": "EVA-MLC-IND-037",
-          "display_name": "CoreLine Agencies Loop 37",
-          "bank_id": "INDUS",
+          "account_id": "MT-A-3091",
+          "display_name": "Horizon Line Mart",
+          "bank_id": "ARAV",
           "account_type": "personal",
-          "pattern_id": "loop_3",
+          "pattern_id": "chain_4",
           "is_planted_mule": true,
-          "score": 92.5,
+          "score": 92.0,
+          "independent_families": 5,
           "predicted_positive": true,
           "reason_codes": [
             "RAPID_PASS_THROUGH",
             "MULTI_HOP_CHAIN",
             "NARROW_FUNNEL_CONCENTRATION",
-            "VELOCITY_SPIKE",
+            "NEW_ACCOUNT_HIGH_VELOCITY",
             "CROSS_BANK_RELAY"
           ],
           "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
+          "note": "Detected coordinated mule account with evidence-backed signals."
         },
         {
-          "account_id": "EVA-MCH-IND-003",
-          "display_name": "ZenithLoop Holdings 3",
-          "bank_id": "INDUS",
+          "account_id": "MT-S-1456",
+          "display_name": "RiverStone Ventures",
+          "bank_id": "SOVRN",
           "account_type": "personal",
-          "pattern_id": "chain_1",
+          "pattern_id": "loop_2",
           "is_planted_mule": true,
-          "score": 91.8,
+          "score": 91.32,
+          "independent_families": 4,
           "predicted_positive": true,
           "reason_codes": [
             "PASS_THROUGH_RATIO",
             "MULTI_HOP_CHAIN",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY",
-            "DOWNSTREAM_HUB_PAYOUT",
-            "NARROW_FUNNEL_CONCENTRATION"
-          ],
-          "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
-        },
-        {
-          "account_id": "EVA-MLC-SOV-038",
-          "display_name": "PrimeEdge Commerce Loop 38",
-          "bank_id": "SOVRN",
-          "account_type": "personal",
-          "pattern_id": "loop_3",
-          "is_planted_mule": true,
-          "score": 90.79,
-          "predicted_positive": true,
-          "reason_codes": [
-            "RAPID_PASS_THROUGH",
-            "MULTI_HOP_CHAIN",
             "NARROW_FUNNEL_CONCENTRATION",
             "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
+            "CROSS_BANK_RELAY",
+            "DOWNSTREAM_HUB_PAYOUT"
           ],
           "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
+          "note": "Detected coordinated mule account with evidence-backed signals."
         }
       ],
       "multi_seed_summary": [
         {
           "dataset_id": "eval_dev",
           "seed": 101,
-          "local_precision": 1.0,
-          "local_recall": 0.6136,
-          "shared_precision": 0.925,
-          "shared_recall": 0.8409,
-          "shared_f1": 0.8809,
-          "merchant_fp_shared": 0
+          "split": "dev",
+          "local_op_recall": 0.381,
+          "shared_op_precision": 0.9459,
+          "shared_op_recall": 0.8333,
+          "shared_op_f1": 0.886,
+          "shared_55_f1": 0.7912,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 21
         },
         {
           "dataset_id": "eval_heldout",
           "seed": 2026,
-          "local_precision": 0.9643,
-          "local_recall": 0.587,
-          "shared_precision": 0.8298,
-          "shared_recall": 0.8478,
-          "shared_f1": 0.8387,
-          "merchant_fp_shared": 0
+          "split": "heldout",
+          "local_op_recall": 0.3913,
+          "shared_op_precision": 1.0,
+          "shared_op_recall": 0.8261,
+          "shared_op_f1": 0.9048,
+          "shared_55_f1": 0.8571,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 24
         },
         {
           "dataset_id": "eval_heldout_b",
           "seed": 777,
-          "local_precision": 0.9667,
-          "local_recall": 0.617,
-          "shared_precision": 0.7885,
-          "shared_recall": 0.8723,
-          "shared_f1": 0.8283,
-          "merchant_fp_shared": 0
+          "split": "heldout",
+          "local_op_recall": 0.3488,
+          "shared_op_precision": 0.9231,
+          "shared_op_recall": 0.8372,
+          "shared_op_f1": 0.8781,
+          "shared_55_f1": 0.8132,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 23
+        },
+        {
+          "dataset_id": "challenge_blind",
+          "seed": 314159,
+          "split": "blind_challenge",
+          "local_op_recall": 0.56,
+          "shared_op_precision": 0.7812,
+          "shared_op_recall": 1.0,
+          "shared_op_f1": 0.8772,
+          "shared_55_f1": 0.7042,
+          "merchant_fp_shared_op": 1,
+          "merchant_total": 25
         }
       ],
+      "pooled_summary": {
+        "cohorts": "eval_heldout + eval_heldout_b + challenge_blind (excludes eval_dev)",
+        "tp": 99,
+        "fp": 10,
+        "tn": 686,
+        "fn": 15,
+        "precision": 0.9083,
+        "recall": 0.8684,
+        "f1": 0.8879,
+        "merchant_fp": 1,
+        "merchant_total": 72
+      },
+      "detection_timeline_summary": {
+        "dataset_id": "eval_dev",
+        "seed": 101,
+        "sampling_interval_hours": 12.0,
+        "policy_version": "v2.0",
+        "operational_threshold": 65.0,
+        "total_planted_mules": 42,
+        "both_detected": 16,
+        "shared_only": 19,
+        "local_only": 0,
+        "neither_detected": 7,
+        "median_lead_time_minutes": 0.0,
+        "p90_lead_time_minutes": 1440.0,
+        "median_home_delay_minutes": 1980.0,
+        "median_shared_delay_minutes": 2100.0,
+        "min_lead_time_minutes": 0.0,
+        "negative_or_zero_lead_count": 13,
+        "sample_cases": [
+          {
+            "account_id": "MT-A-3091",
+            "pattern_id": "chain_4",
+            "home_first_alert_at": "2026-12-14T00:00:00Z",
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-3764",
+            "pattern_id": "low_signal_3",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": null,
+            "lead_time_minutes": null,
+            "outcome": "neither_detected"
+          },
+          {
+            "account_id": "MT-A-3956",
+            "pattern_id": "loop_2",
+            "home_first_alert_at": "2026-12-12T12:00:00Z",
+            "shared_first_alert_at": "2026-12-12T12:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-4615",
+            "pattern_id": "chain_3",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-5263",
+            "pattern_id": "chain_1",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-13T12:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-5923",
+            "pattern_id": "loop_3",
+            "home_first_alert_at": "2026-12-14T12:00:00Z",
+            "shared_first_alert_at": "2026-12-14T12:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-6973",
+            "pattern_id": "fan_1",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-15T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-8527",
+            "pattern_id": "fan_2",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-15T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-9319",
+            "pattern_id": "fan_3",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-14T12:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-I-1180",
+            "pattern_id": "chain_4",
+            "home_first_alert_at": "2026-12-14T00:00:00Z",
+            "shared_first_alert_at": "2026-12-13T00:00:00Z",
+            "lead_time_minutes": 1440.0,
+            "outcome": "both_detected"
+          }
+        ],
+        "compute_ms": 1568.06
+      },
+      "merchant_ablation": {
+        "dataset_id": "eval_dev",
+        "seed": 101,
+        "policy_version": "v2.0",
+        "threshold": 65.0,
+        "enabled_precision": 0.9459,
+        "enabled_recall": 0.8333,
+        "enabled_f1": 0.886,
+        "enabled_merchant_fp": 0,
+        "merchant_total": 21,
+        "enabled_alerts": 37,
+        "disabled_precision": 0.9459,
+        "disabled_recall": 0.8333,
+        "disabled_f1": 0.886,
+        "disabled_merchant_fp": 0,
+        "disabled_alerts": 37,
+        "delta_merchant_fp": 0,
+        "delta_f1": 0.0
+      },
       "benchmark": null,
-      "disclaimer": "All metrics are measured on reproducible held-out synthetic datasets with overlapping behavioral distributions. Thresholds are tuned on eval_dev and applied unchanged to held-out seeds."
+      "disclaimer": "All metrics are measured on reproducible synthetic datasets. Score-threshold mode and operational alert mode (including the >=2 independent-family gate) are reported separately. Thresholds are frozen from eval_dev prior to held-out and blind challenge evaluation."
     },
     "eval_heldout": {
+      "schema_version": "v2.0",
       "dataset_id": "eval_heldout",
       "seed": 2026,
       "at": "2026-12-17T00:00:00Z",
       "threshold": 55.0,
+      "is_exploratory_threshold": false,
+      "operational_threshold": 65.0,
+      "policy_version": "v2.0",
       "account_count": 294,
-      "transaction_count": 2489,
+      "transaction_count": 2473,
       "total_positives": 46,
       "total_negatives": 248,
       "merchant_count": 24,
@@ -551,686 +1099,502 @@
         "python": "3.12.8",
         "platform": "Windows 11",
         "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
-        "timing_note": "pipeline_compute_ms isolates graph+feature+scoring; api_response_ms includes multi-seed summary & serialization."
+        "if_fit_ms": "159.36",
+        "timing_note": "pipeline_compute_ms isolates graph+feature+scoring; api_response_ms includes ablations, multi-seed, timeline & serialization."
       },
-      "api_response_ms": 1040.8,
+      "api_response_ms": 3893.55,
       "modes": [
         {
           "mode": "local_rules_baseline",
           "label": "Local Rules Baseline",
-          "description": "Simple volume, tx count, and 6h burst rules on each account's home-bank view (no graph context or merchant offset).",
+          "description": "Volume, tx count, and 6h burst rules on home-bank view (no graph or merchant offset).",
+          "policy_type": "score_threshold",
           "threshold": 50.0,
+          "family_gate_applied": false,
           "confusion_matrix": {
-            "tp": 16,
+            "tp": 23,
             "fp": 55,
             "tn": 193,
-            "fn": 30
+            "fn": 23
           },
-          "precision": 0.2254,
-          "recall": 0.3478,
-          "f1": 0.2735,
+          "precision": 0.2949,
+          "recall": 0.5,
+          "f1": 0.371,
           "false_positive_rate": 0.2218,
           "merchant_total": 24,
           "merchant_false_positives": 24,
           "merchant_fpr": 1.0,
           "total_positives": 46,
           "total_negatives": 248,
-          "flagged_count": 71,
+          "flagged_count": 78,
           "compute_latency_ms": 0.39,
-          "matched_budget_k": 47,
-          "matched_budget_precision": 0.1064,
-          "matched_budget_recall": 0.1087,
+          "matched_budget_k": 45,
+          "matched_budget_precision": 0.1333,
+          "matched_budget_recall": 0.1304,
+          "tie_policy": "neutral_sha256_account_id",
           "pr_curve": [
             {
               "threshold": 15.0,
-              "precision": 0.1469,
-              "recall": 0.913
+              "precision": 0.1281,
+              "recall": 0.7826
             },
             {
               "threshold": 25.0,
-              "precision": 0.1288,
+              "precision": 0.1271,
               "recall": 0.6522
             },
             {
               "threshold": 35.0,
-              "precision": 0.175,
-              "recall": 0.6087
+              "precision": 0.1576,
+              "recall": 0.5652
             },
             {
               "threshold": 45.0,
-              "precision": 0.2021,
-              "recall": 0.413
+              "precision": 0.2475,
+              "recall": 0.5435
             },
             {
               "threshold": 55.0,
-              "precision": 0.1064,
-              "recall": 0.1087
+              "precision": 0.14,
+              "recall": 0.1522
             },
             {
               "threshold": 65.0,
-              "precision": 0.0857,
-              "recall": 0.0652
-            },
-            {
-              "threshold": 75.0,
               "precision": 0.0938,
               "recall": 0.0652
             },
             {
+              "threshold": 75.0,
+              "precision": 0.0968,
+              "recall": 0.0652
+            },
+            {
               "threshold": 85.0,
-              "precision": 0.0345,
-              "recall": 0.0217
+              "precision": 0.1034,
+              "recall": 0.0652
+            }
+          ]
+        },
+        {
+          "mode": "local_behavioral_baseline",
+          "label": "Local Behavioral Baseline",
+          "description": "Stronger home-bank pass-through, velocity, concentration & retail offset (no multi-bank graph).",
+          "policy_type": "score_threshold",
+          "threshold": 55.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 24,
+            "fp": 10,
+            "tn": 238,
+            "fn": 22
+          },
+          "precision": 0.7059,
+          "recall": 0.5217,
+          "f1": 0.6,
+          "false_positive_rate": 0.0403,
+          "merchant_total": 24,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 46,
+          "total_negatives": 248,
+          "flagged_count": 34,
+          "compute_latency_ms": 0.4,
+          "matched_budget_k": 45,
+          "matched_budget_precision": 0.5556,
+          "matched_budget_recall": 0.5435,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.133,
+              "recall": 0.6739
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.1422,
+              "recall": 0.6739
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.2077,
+              "recall": 0.587
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.2889,
+              "recall": 0.5652
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.7059,
+              "recall": 0.5217
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.9583,
+              "recall": 0.5
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.4348
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.3261
             }
           ]
         },
         {
           "mode": "local_graph_aware",
           "label": "Local Graph-Aware",
-          "description": "Explainable graph & behavioral engine evaluated strictly on each account's home-bank transaction visibility.",
+          "description": "Full explainable graph & behavioral engine evaluated strictly on home-bank visibility.",
+          "policy_type": "score_threshold",
           "threshold": 55.0,
+          "family_gate_applied": false,
           "confusion_matrix": {
             "tp": 27,
-            "fp": 1,
-            "tn": 247,
+            "fp": 2,
+            "tn": 246,
             "fn": 19
           },
-          "precision": 0.9643,
+          "precision": 0.931,
           "recall": 0.587,
-          "f1": 0.7298,
+          "f1": 0.72,
+          "false_positive_rate": 0.0081,
+          "merchant_total": 24,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 46,
+          "total_negatives": 248,
+          "flagged_count": 29,
+          "compute_latency_ms": 85.41,
+          "matched_budget_k": 45,
+          "matched_budget_precision": 0.6667,
+          "matched_budget_recall": 0.6522,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.177,
+              "recall": 0.8043
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2734,
+              "recall": 0.7609
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.5,
+              "recall": 0.7174
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.8056,
+              "recall": 0.6304
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.931,
+              "recall": 0.587
+            },
+            {
+              "threshold": 65.0,
+              "precision": 1.0,
+              "recall": 0.3913
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.0652
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.0
+            }
+          ]
+        },
+        {
+          "mode": "cross_bank_graph_aware",
+          "label": "Cross-Bank Graph-Aware",
+          "description": "Same explainable engine with shared cross-bank visibility across all four fictional banks.",
+          "policy_type": "score_threshold",
+          "threshold": 55.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 39,
+            "fp": 6,
+            "tn": 242,
+            "fn": 7
+          },
+          "precision": 0.8667,
+          "recall": 0.8478,
+          "f1": 0.8571,
+          "false_positive_rate": 0.0242,
+          "merchant_total": 24,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 46,
+          "total_negatives": 248,
+          "flagged_count": 45,
+          "compute_latency_ms": 103.8,
+          "matched_budget_k": 45,
+          "matched_budget_precision": 0.8667,
+          "matched_budget_recall": 0.8478,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1869,
+              "recall": 0.8696
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2899,
+              "recall": 0.8696
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.4545,
+              "recall": 0.8696
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.661,
+              "recall": 0.8478
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.8667,
+              "recall": 0.8478
+            },
+            {
+              "threshold": 65.0,
+              "precision": 1.0,
+              "recall": 0.8261
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.5217
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.3696
+            }
+          ]
+        },
+        {
+          "mode": "isolation_forest",
+          "label": "Isolation Forest (Experimental)",
+          "description": "Unsupervised anomaly model trained on canonically sorted eval_dev features (zero labels).",
+          "policy_type": "score_threshold",
+          "threshold": 60.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 22,
+            "fp": 27,
+            "tn": 221,
+            "fn": 24
+          },
+          "precision": 0.449,
+          "recall": 0.4783,
+          "f1": 0.4632,
+          "false_positive_rate": 0.1089,
+          "merchant_total": 24,
+          "merchant_false_positives": 19,
+          "merchant_fpr": 0.7917,
+          "total_positives": 46,
+          "total_negatives": 248,
+          "flagged_count": 49,
+          "compute_latency_ms": 6.66,
+          "matched_budget_k": 45,
+          "matched_budget_precision": 0.4667,
+          "matched_budget_recall": 0.4565,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.2473,
+              "recall": 1.0
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.3382,
+              "recall": 1.0
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.4381,
+              "recall": 1.0
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.4368,
+              "recall": 0.8261
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.4219,
+              "recall": 0.587
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.5455,
+              "recall": 0.3913
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.5909,
+              "recall": 0.2826
+            },
+            {
+              "threshold": 85.0,
+              "precision": 0.3333,
+              "recall": 0.087
+            }
+          ]
+        }
+      ],
+      "operational_modes": [
+        {
+          "mode": "local_behavioral_baseline",
+          "label": "Local Behavioral Baseline",
+          "description": "Home-bank behavioral baseline with operational cutoff >=65 and >=2 families.",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 23,
+            "fp": 1,
+            "tn": 247,
+            "fn": 23
+          },
+          "precision": 0.9583,
+          "recall": 0.5,
+          "f1": 0.6571,
           "false_positive_rate": 0.004,
           "merchant_total": 24,
           "merchant_false_positives": 0,
           "merchant_fpr": 0.0,
           "total_positives": 46,
           "total_negatives": 248,
-          "flagged_count": 28,
-          "compute_latency_ms": 163.52,
-          "matched_budget_k": 47,
-          "matched_budget_precision": 0.617,
-          "matched_budget_recall": 0.6304,
-          "pr_curve": [
-            {
-              "threshold": 15.0,
-              "precision": 0.1684,
-              "recall": 0.7174
-            },
-            {
-              "threshold": 25.0,
-              "precision": 0.2661,
-              "recall": 0.7174
-            },
-            {
-              "threshold": 35.0,
-              "precision": 0.4769,
-              "recall": 0.6739
-            },
-            {
-              "threshold": 45.0,
-              "precision": 0.7436,
-              "recall": 0.6304
-            },
-            {
-              "threshold": 55.0,
-              "precision": 0.9643,
-              "recall": 0.587
-            },
-            {
-              "threshold": 65.0,
-              "precision": 0.95,
-              "recall": 0.413
-            },
-            {
-              "threshold": 75.0,
-              "precision": 1.0,
-              "recall": 0.0435
-            },
-            {
-              "threshold": 85.0,
-              "precision": 1.0,
-              "recall": 0.0
-            }
-          ]
-        },
-        {
-          "mode": "cross_bank_graph_aware",
-          "label": "Cross-Bank Graph-Aware",
-          "description": "Same explainable engine with shared cross-bank visibility across all four participating banks.",
-          "threshold": 55.0,
-          "confusion_matrix": {
-            "tp": 39,
-            "fp": 8,
-            "tn": 240,
-            "fn": 7
-          },
-          "precision": 0.8298,
-          "recall": 0.8478,
-          "f1": 0.8387,
-          "false_positive_rate": 0.0323,
-          "merchant_total": 24,
-          "merchant_false_positives": 0,
-          "merchant_fpr": 0.0,
-          "total_positives": 46,
-          "total_negatives": 248,
-          "flagged_count": 47,
-          "compute_latency_ms": 40.8,
-          "matched_budget_k": 47,
-          "matched_budget_precision": 0.8298,
-          "matched_budget_recall": 0.8478,
-          "pr_curve": [
-            {
-              "threshold": 15.0,
-              "precision": 0.1942,
-              "recall": 0.8696
-            },
-            {
-              "threshold": 25.0,
-              "precision": 0.2817,
-              "recall": 0.8696
-            },
-            {
-              "threshold": 35.0,
-              "precision": 0.4598,
-              "recall": 0.8696
-            },
-            {
-              "threshold": 45.0,
-              "precision": 0.6452,
-              "recall": 0.8696
-            },
-            {
-              "threshold": 55.0,
-              "precision": 0.8298,
-              "recall": 0.8478
-            },
-            {
-              "threshold": 65.0,
-              "precision": 0.9268,
-              "recall": 0.8261
-            },
-            {
-              "threshold": 75.0,
-              "precision": 0.9655,
-              "recall": 0.6087
-            },
-            {
-              "threshold": 85.0,
-              "precision": 1.0,
-              "recall": 0.413
-            }
-          ]
-        },
-        {
-          "mode": "isolation_forest",
-          "label": "Isolation Forest (Experimental)",
-          "description": "Unsupervised anomaly model trained on eval_dev features with zero ground-truth labels; reported independently.",
-          "threshold": 60.0,
-          "confusion_matrix": {
-            "tp": 15,
-            "fp": 16,
-            "tn": 232,
-            "fn": 31
-          },
-          "precision": 0.4839,
-          "recall": 0.3261,
-          "f1": 0.3896,
-          "false_positive_rate": 0.0645,
-          "merchant_total": 24,
-          "merchant_false_positives": 7,
-          "merchant_fpr": 0.2917,
-          "total_positives": 46,
-          "total_negatives": 248,
-          "flagged_count": 31,
-          "compute_latency_ms": 6.98,
-          "matched_budget_k": 47,
-          "matched_budget_precision": 0.4894,
-          "matched_budget_recall": 0.5,
-          "pr_curve": [
-            {
-              "threshold": 15.0,
-              "precision": 0.2408,
-              "recall": 1.0
-            },
-            {
-              "threshold": 25.0,
-              "precision": 0.3407,
-              "recall": 1.0
-            },
-            {
-              "threshold": 35.0,
-              "precision": 0.3883,
-              "recall": 0.8696
-            },
-            {
-              "threshold": 45.0,
-              "precision": 0.4267,
-              "recall": 0.6957
-            },
-            {
-              "threshold": 55.0,
-              "precision": 0.4474,
-              "recall": 0.3696
-            },
-            {
-              "threshold": 65.0,
-              "precision": 0.4783,
-              "recall": 0.2391
-            },
-            {
-              "threshold": 75.0,
-              "precision": 0.4615,
-              "recall": 0.1304
-            },
-            {
-              "threshold": 85.0,
-              "precision": 0.375,
-              "recall": 0.0652
-            }
-          ]
-        }
-      ],
-      "examples": [
-        {
-          "account_id": "EVA-ACC-ARA-0048",
-          "display_name": "Bhavna Gupta",
-          "bank_id": "ARAV",
-          "account_type": "personal",
-          "pattern_id": "normal",
-          "is_planted_mule": false,
-          "score": 80.13,
-          "predicted_positive": true,
-          "reason_codes": [
-            "PASS_THROUGH_RATIO",
-            "MULTI_HOP_CHAIN",
-            "SHARED_LAYER_PEERS",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
-        },
-        {
-          "account_id": "EVA-ACC-ARA-0036",
-          "display_name": "Sneha Choudhary",
-          "bank_id": "ARAV",
-          "account_type": "personal",
-          "pattern_id": "normal",
-          "is_planted_mule": false,
-          "score": 68.47,
-          "predicted_positive": true,
-          "reason_codes": [
-            "RAPID_PASS_THROUGH",
-            "MULTI_HOP_CHAIN",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
-        },
-        {
-          "account_id": "EVA-ACC-ARA-0132",
-          "display_name": "Nikhil Reddy",
-          "bank_id": "ARAV",
-          "account_type": "personal",
-          "pattern_id": "normal",
-          "is_planted_mule": false,
-          "score": 66.55,
-          "predicted_positive": true,
-          "reason_codes": [
-            "PASS_THROUGH_RATIO",
-            "LINKED_SUSPICIOUS_CLUSTER",
-            "SHARED_LAYER_PEERS",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
-        },
-        {
-          "account_id": "EVA-ACC-IND-0053",
-          "display_name": "Arjun Pillai",
-          "bank_id": "INDUS",
-          "account_type": "personal",
-          "pattern_id": "normal",
-          "is_planted_mule": false,
-          "score": 64.21,
-          "predicted_positive": true,
-          "reason_codes": [
-            "RAPID_PASS_THROUGH",
-            "MULTI_HOP_CHAIN",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
-        },
-        {
-          "account_id": "EVA-MFO-KAV-020",
-          "display_name": "RapidClear Desk Out 20",
-          "bank_id": "KAVRI",
-          "account_type": "personal",
-          "pattern_id": "fan_1",
-          "is_planted_mule": true,
-          "score": 54.63,
-          "predicted_positive": false,
-          "reason_codes": [
-            "MULTI_HOP_CHAIN",
-            "CROSS_BANK_RELAY",
-            "DOWNSTREAM_HUB_PAYOUT",
-            "NARROW_FUNNEL_CONCENTRATION"
-          ],
-          "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
-        },
-        {
-          "account_id": "EVA-MLS-IND-041",
-          "display_name": "Varun Banerjee",
-          "bank_id": "INDUS",
-          "account_type": "personal",
-          "pattern_id": "low_signal_1",
-          "is_planted_mule": true,
-          "score": 12.5,
-          "predicted_positive": false,
-          "reason_codes": [
-            "VELOCITY_SPIKE"
-          ],
-          "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
-        },
-        {
-          "account_id": "EVA-MLS-SOV-043",
-          "display_name": "Arjun Bhat",
-          "bank_id": "SOVRN",
-          "account_type": "personal",
-          "pattern_id": "low_signal_2",
-          "is_planted_mule": true,
-          "score": 12.5,
-          "predicted_positive": false,
-          "reason_codes": [
-            "VELOCITY_SPIKE"
-          ],
-          "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
-        },
-        {
-          "account_id": "EVA-MLS-ARA-046",
-          "display_name": "Bhavna Choudhary",
-          "bank_id": "ARAV",
-          "account_type": "personal",
-          "pattern_id": "low_signal_3",
-          "is_planted_mule": true,
-          "score": 0.0,
-          "predicted_positive": false,
-          "reason_codes": [],
-          "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
-        },
-        {
-          "account_id": "EVA-MCH-IND-010",
-          "display_name": "OmniRoute Enterprises 10",
-          "bank_id": "INDUS",
-          "account_type": "personal",
-          "pattern_id": "chain_3",
-          "is_planted_mule": true,
-          "score": 98.16,
-          "predicted_positive": true,
-          "reason_codes": [
-            "RAPID_PASS_THROUGH",
-            "CLOSED_TRANSFER_LOOP",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY",
-            "DOWNSTREAM_HUB_PAYOUT",
-            "NARROW_FUNNEL_CONCENTRATION"
-          ],
-          "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
-        },
-        {
-          "account_id": "EVA-MLC-IND-030",
-          "display_name": "DriftPeak Supplies Loop 30",
-          "bank_id": "INDUS",
-          "account_type": "personal",
-          "pattern_id": "loop_1",
-          "is_planted_mule": true,
-          "score": 91.65,
-          "predicted_positive": true,
-          "reason_codes": [
-            "PASS_THROUGH_RATIO",
-            "MULTI_HOP_CHAIN",
-            "NARROW_FUNNEL_CONCENTRATION",
-            "NEW_ACCOUNT_HIGH_VELOCITY",
-            "CROSS_BANK_RELAY",
-            "DOWNSTREAM_HUB_PAYOUT"
-          ],
-          "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
-        },
-        {
-          "account_id": "EVA-MCH-ARA-016",
-          "display_name": "VertexPay Services 16",
-          "bank_id": "ARAV",
-          "account_type": "personal",
-          "pattern_id": "chain_5",
-          "is_planted_mule": true,
-          "score": 90.79,
-          "predicted_positive": true,
-          "reason_codes": [
-            "RAPID_PASS_THROUGH",
-            "MULTI_HOP_CHAIN",
-            "NARROW_FUNNEL_CONCENTRATION",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
-        },
-        {
-          "account_id": "EVA-MCH-SOV-015",
-          "display_name": "QuickSettle Ventures 15",
-          "bank_id": "SOVRN",
-          "account_type": "personal",
-          "pattern_id": "chain_5",
-          "is_planted_mule": true,
-          "score": 90.79,
-          "predicted_positive": true,
-          "reason_codes": [
-            "RAPID_PASS_THROUGH",
-            "MULTI_HOP_CHAIN",
-            "NARROW_FUNNEL_CONCENTRATION",
-            "NEW_ACCOUNT_HIGH_VELOCITY",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
-        }
-      ],
-      "multi_seed_summary": [
-        {
-          "dataset_id": "eval_dev",
-          "seed": 101,
-          "local_precision": 1.0,
-          "local_recall": 0.6136,
-          "shared_precision": 0.925,
-          "shared_recall": 0.8409,
-          "shared_f1": 0.8809,
-          "merchant_fp_shared": 0
-        },
-        {
-          "dataset_id": "eval_heldout",
-          "seed": 2026,
-          "local_precision": 0.9643,
-          "local_recall": 0.587,
-          "shared_precision": 0.8298,
-          "shared_recall": 0.8478,
-          "shared_f1": 0.8387,
-          "merchant_fp_shared": 0
-        },
-        {
-          "dataset_id": "eval_heldout_b",
-          "seed": 777,
-          "local_precision": 0.9667,
-          "local_recall": 0.617,
-          "shared_precision": 0.7885,
-          "shared_recall": 0.8723,
-          "shared_f1": 0.8283,
-          "merchant_fp_shared": 0
-        }
-      ],
-      "benchmark": {
-        "dataset_id": "benchmark_1k",
-        "account_count": 1005,
-        "transaction_count": 8760,
-        "pipeline_compute_ms": 276.21,
-        "under_2s_target": true,
-        "high_risk_count": 83
-      },
-      "disclaimer": "All metrics are measured on reproducible held-out synthetic datasets with overlapping behavioral distributions. Thresholds are tuned on eval_dev and applied unchanged to held-out seeds."
-    },
-    "eval_heldout_b": {
-      "dataset_id": "eval_heldout_b",
-      "seed": 777,
-      "at": "2026-12-17T00:00:00Z",
-      "threshold": 55.0,
-      "account_count": 289,
-      "transaction_count": 2493,
-      "total_positives": 47,
-      "total_negatives": 242,
-      "merchant_count": 23,
-      "runtime_info": {
-        "python": "3.12.8",
-        "platform": "Windows 11",
-        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
-        "timing_note": "pipeline_compute_ms isolates graph+feature+scoring; api_response_ms includes multi-seed summary & serialization."
-      },
-      "api_response_ms": 737.67,
-      "modes": [
-        {
-          "mode": "local_rules_baseline",
-          "label": "Local Rules Baseline",
-          "description": "Simple volume, tx count, and 6h burst rules on each account's home-bank view (no graph context or merchant offset).",
-          "threshold": 50.0,
-          "confusion_matrix": {
-            "tp": 14,
-            "fp": 54,
-            "tn": 188,
-            "fn": 33
-          },
-          "precision": 0.2059,
-          "recall": 0.2979,
-          "f1": 0.2435,
-          "false_positive_rate": 0.2231,
-          "merchant_total": 23,
-          "merchant_false_positives": 23,
-          "merchant_fpr": 1.0,
-          "total_positives": 47,
-          "total_negatives": 242,
-          "flagged_count": 68,
+          "flagged_count": 24,
           "compute_latency_ms": 0.4,
-          "matched_budget_k": 52,
-          "matched_budget_precision": 0.1538,
-          "matched_budget_recall": 0.1702,
+          "matched_budget_k": 38,
+          "matched_budget_precision": 0.6579,
+          "matched_budget_recall": 0.5435,
+          "tie_policy": "neutral_sha256_account_id",
           "pr_curve": [
             {
               "threshold": 15.0,
-              "precision": 0.1423,
-              "recall": 0.8298
+              "precision": 0.2097,
+              "recall": 0.5652
             },
             {
               "threshold": 25.0,
-              "precision": 0.1197,
-              "recall": 0.5957
+              "precision": 0.2097,
+              "recall": 0.5652
             },
             {
               "threshold": 35.0,
-              "precision": 0.1603,
-              "recall": 0.5319
+              "precision": 0.2097,
+              "recall": 0.5652
             },
             {
               "threshold": 45.0,
-              "precision": 0.2043,
-              "recall": 0.4043
+              "precision": 0.2889,
+              "recall": 0.5652
             },
             {
               "threshold": 55.0,
-              "precision": 0.1136,
-              "recall": 0.1064
+              "precision": 0.7059,
+              "recall": 0.5217
             },
             {
               "threshold": 65.0,
-              "precision": 0.1176,
-              "recall": 0.0851
+              "precision": 0.9583,
+              "recall": 0.5
             },
             {
               "threshold": 75.0,
-              "precision": 0.129,
-              "recall": 0.0851
+              "precision": 1.0,
+              "recall": 0.4348
             },
             {
               "threshold": 85.0,
-              "precision": 0.129,
-              "recall": 0.0851
+              "precision": 1.0,
+              "recall": 0.3261
             }
           ]
         },
         {
           "mode": "local_graph_aware",
           "label": "Local Graph-Aware",
-          "description": "Explainable graph & behavioral engine evaluated strictly on each account's home-bank transaction visibility.",
-          "threshold": 55.0,
+          "description": "Home-bank graph engine with exact production alert gate (>=65, >=2 families).",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
           "confusion_matrix": {
-            "tp": 29,
-            "fp": 1,
-            "tn": 241,
-            "fn": 18
+            "tp": 18,
+            "fp": 0,
+            "tn": 248,
+            "fn": 28
           },
-          "precision": 0.9667,
-          "recall": 0.617,
-          "f1": 0.7532,
-          "false_positive_rate": 0.0041,
-          "merchant_total": 23,
+          "precision": 1.0,
+          "recall": 0.3913,
+          "f1": 0.5625,
+          "false_positive_rate": 0.0,
+          "merchant_total": 24,
           "merchant_false_positives": 0,
           "merchant_fpr": 0.0,
-          "total_positives": 47,
-          "total_negatives": 242,
-          "flagged_count": 30,
-          "compute_latency_ms": 183.55,
-          "matched_budget_k": 52,
-          "matched_budget_precision": 0.5962,
-          "matched_budget_recall": 0.6596,
+          "total_positives": 46,
+          "total_negatives": 248,
+          "flagged_count": 18,
+          "compute_latency_ms": 85.41,
+          "matched_budget_k": 38,
+          "matched_budget_precision": 0.7632,
+          "matched_budget_recall": 0.6304,
+          "tie_policy": "neutral_sha256_account_id",
           "pr_curve": [
             {
               "threshold": 15.0,
-              "precision": 0.1818,
-              "recall": 0.766
+              "precision": 0.225,
+              "recall": 0.7826
             },
             {
               "threshold": 25.0,
-              "precision": 0.2903,
-              "recall": 0.766
+              "precision": 0.2734,
+              "recall": 0.7609
             },
             {
               "threshold": 35.0,
-              "precision": 0.4783,
-              "recall": 0.7021
+              "precision": 0.5,
+              "recall": 0.7174
             },
             {
               "threshold": 45.0,
-              "precision": 0.7209,
-              "recall": 0.6596
+              "precision": 0.8056,
+              "recall": 0.6304
             },
             {
               "threshold": 55.0,
-              "precision": 0.9667,
-              "recall": 0.617
+              "precision": 0.931,
+              "recall": 0.587
             },
             {
               "threshold": 65.0,
-              "precision": 0.9474,
-              "recall": 0.383
+              "precision": 1.0,
+              "recall": 0.3913
             },
             {
               "threshold": 75.0,
               "precision": 1.0,
-              "recall": 0.0851
+              "recall": 0.0652
             },
             {
               "threshold": 85.0,
@@ -1242,297 +1606,230 @@
         {
           "mode": "cross_bank_graph_aware",
           "label": "Cross-Bank Graph-Aware",
-          "description": "Same explainable engine with shared cross-bank visibility across all four participating banks.",
-          "threshold": 55.0,
+          "description": "Shared cross-bank engine with exact production alert gate (>=65, >=2 families).",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
           "confusion_matrix": {
-            "tp": 41,
-            "fp": 11,
-            "tn": 231,
-            "fn": 6
+            "tp": 38,
+            "fp": 0,
+            "tn": 248,
+            "fn": 8
           },
-          "precision": 0.7885,
-          "recall": 0.8723,
-          "f1": 0.8283,
-          "false_positive_rate": 0.0455,
-          "merchant_total": 23,
+          "precision": 1.0,
+          "recall": 0.8261,
+          "f1": 0.9048,
+          "false_positive_rate": 0.0,
+          "merchant_total": 24,
           "merchant_false_positives": 0,
           "merchant_fpr": 0.0,
-          "total_positives": 47,
-          "total_negatives": 242,
-          "flagged_count": 52,
-          "compute_latency_ms": 46.54,
-          "matched_budget_k": 52,
-          "matched_budget_precision": 0.7885,
-          "matched_budget_recall": 0.8723,
+          "total_positives": 46,
+          "total_negatives": 248,
+          "flagged_count": 38,
+          "compute_latency_ms": 103.8,
+          "matched_budget_k": 38,
+          "matched_budget_precision": 1.0,
+          "matched_budget_recall": 0.8261,
+          "tie_policy": "neutral_sha256_account_id",
           "pr_curve": [
             {
               "threshold": 15.0,
-              "precision": 0.2,
-              "recall": 0.8723
+              "precision": 0.2439,
+              "recall": 0.8696
             },
             {
               "threshold": 25.0,
-              "precision": 0.3015,
-              "recall": 0.8723
+              "precision": 0.2899,
+              "recall": 0.8696
             },
             {
               "threshold": 35.0,
-              "precision": 0.4767,
-              "recall": 0.8723
+              "precision": 0.4545,
+              "recall": 0.8696
             },
             {
               "threshold": 45.0,
-              "precision": 0.6212,
-              "recall": 0.8723
+              "precision": 0.661,
+              "recall": 0.8478
             },
             {
               "threshold": 55.0,
-              "precision": 0.7885,
-              "recall": 0.8723
+              "precision": 0.8667,
+              "recall": 0.8478
             },
             {
               "threshold": 65.0,
-              "precision": 0.9535,
-              "recall": 0.8723
+              "precision": 1.0,
+              "recall": 0.8261
             },
             {
               "threshold": 75.0,
-              "precision": 0.931,
-              "recall": 0.5745
+              "precision": 1.0,
+              "recall": 0.5217
             },
             {
               "threshold": 85.0,
               "precision": 1.0,
-              "recall": 0.4255
-            }
-          ]
-        },
-        {
-          "mode": "isolation_forest",
-          "label": "Isolation Forest (Experimental)",
-          "description": "Unsupervised anomaly model trained on eval_dev features with zero ground-truth labels; reported independently.",
-          "threshold": 60.0,
-          "confusion_matrix": {
-            "tp": 18,
-            "fp": 17,
-            "tn": 225,
-            "fn": 29
-          },
-          "precision": 0.5143,
-          "recall": 0.383,
-          "f1": 0.439,
-          "false_positive_rate": 0.0702,
-          "merchant_total": 23,
-          "merchant_false_positives": 8,
-          "merchant_fpr": 0.3478,
-          "total_positives": 47,
-          "total_negatives": 242,
-          "flagged_count": 35,
-          "compute_latency_ms": 7.28,
-          "matched_budget_k": 52,
-          "matched_budget_precision": 0.4038,
-          "matched_budget_recall": 0.4468,
-          "pr_curve": [
-            {
-              "threshold": 15.0,
-              "precision": 0.2423,
-              "recall": 1.0
-            },
-            {
-              "threshold": 25.0,
-              "precision": 0.3357,
-              "recall": 1.0
-            },
-            {
-              "threshold": 35.0,
-              "precision": 0.3824,
-              "recall": 0.8298
-            },
-            {
-              "threshold": 45.0,
-              "precision": 0.4267,
-              "recall": 0.6809
-            },
-            {
-              "threshold": 55.0,
-              "precision": 0.4444,
-              "recall": 0.4255
-            },
-            {
-              "threshold": 65.0,
-              "precision": 0.5172,
-              "recall": 0.3191
-            },
-            {
-              "threshold": 75.0,
-              "precision": 0.4118,
-              "recall": 0.1489
-            },
-            {
-              "threshold": 85.0,
-              "precision": 0.5,
-              "recall": 0.0851
+              "recall": 0.3696
             }
           ]
         }
       ],
+      "ablations": [
+        {
+          "ablation_id": "no_cross_bank",
+          "label": "Without Cross-Bank Context",
+          "description": "Zeroes the 10-pt cross-bank layering family.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.5217,
+          "f1": 0.6857,
+          "merchant_false_positives": 0,
+          "merchant_total": 24,
+          "flagged_count": 24,
+          "delta_f1_vs_full": -0.2191
+        },
+        {
+          "ablation_id": "no_merchant_context",
+          "label": "Without Merchant Context Offset",
+          "description": "Disables up-to-20-pt retail context reduction.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.8261,
+          "f1": 0.9048,
+          "merchant_false_positives": 0,
+          "merchant_total": 24,
+          "flagged_count": 38,
+          "delta_f1_vs_full": 0.0
+        },
+        {
+          "ablation_id": "no_pass_through",
+          "label": "Without Pass-Through Family",
+          "description": "Zeroes the 30-pt rapid pass-through family.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.087,
+          "f1": 0.1601,
+          "merchant_false_positives": 0,
+          "merchant_total": 24,
+          "flagged_count": 4,
+          "delta_f1_vs_full": -0.7447
+        },
+        {
+          "ablation_id": "no_network_structure",
+          "label": "Without Network Structure",
+          "description": "Zeroes multi-hop chains, loops, and hub payout propagation.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.2391,
+          "f1": 0.3859,
+          "merchant_false_positives": 0,
+          "merchant_total": 24,
+          "flagged_count": 11,
+          "delta_f1_vs_full": -0.5189
+        },
+        {
+          "ablation_id": "no_concentration",
+          "label": "Without Concentration / Fan",
+          "description": "Zeroes fan-in/out and narrow funnel signals.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6667,
+          "merchant_false_positives": 0,
+          "merchant_total": 24,
+          "flagged_count": 23,
+          "delta_f1_vs_full": -0.2381
+        },
+        {
+          "ablation_id": "no_velocity",
+          "label": "Without Velocity / Change",
+          "description": "Zeroes new-account velocity & burst signals.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.4348,
+          "f1": 0.6061,
+          "merchant_false_positives": 0,
+          "merchant_total": 24,
+          "flagged_count": 20,
+          "delta_f1_vs_full": -0.2987
+        }
+      ],
       "examples": [
         {
-          "account_id": "EVA-ACC-IND-0173",
-          "display_name": "Gaurav Rao",
+          "account_id": "MT-I-1836",
+          "display_name": "BlueRiver Commerce",
           "bank_id": "INDUS",
           "account_type": "personal",
-          "pattern_id": "normal",
-          "is_planted_mule": false,
-          "score": 84.42,
-          "predicted_positive": true,
-          "reason_codes": [
-            "PASS_THROUGH_RATIO",
-            "MULTI_HOP_CHAIN",
-            "RAPID_FAN_IN_OUT",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
-        },
-        {
-          "account_id": "EVA-ACC-IND-0085",
-          "display_name": "Anjali Reddy",
-          "bank_id": "INDUS",
-          "account_type": "personal",
-          "pattern_id": "normal",
-          "is_planted_mule": false,
-          "score": 82.0,
-          "predicted_positive": true,
-          "reason_codes": [
-            "PASS_THROUGH_RATIO",
-            "MULTI_HOP_CHAIN",
-            "RAPID_FAN_IN_OUT",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
-        },
-        {
-          "account_id": "EVA-ACC-ARA-0120",
-          "display_name": "Pranav Mehta",
-          "bank_id": "ARAV",
-          "account_type": "personal",
-          "pattern_id": "normal",
-          "is_planted_mule": false,
-          "score": 62.92,
-          "predicted_positive": true,
-          "reason_codes": [
-            "PASS_THROUGH_RATIO",
-            "MULTI_HOP_CHAIN",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
-        },
-        {
-          "account_id": "EVA-ACC-ARA-0208",
-          "display_name": "Divya Mishra",
-          "bank_id": "ARAV",
-          "account_type": "personal",
-          "pattern_id": "normal",
-          "is_planted_mule": false,
-          "score": 62.13,
-          "predicted_positive": true,
-          "reason_codes": [
-            "PASS_THROUGH_RATIO",
-            "MULTI_HOP_CHAIN",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY"
-          ],
-          "classification": "FP",
-          "note": "Legitimate account crossed threshold (e.g., burst or one-off transfer pass-through)."
-        },
-        {
-          "account_id": "EVA-MLS-IND-042",
-          "display_name": "Diya Rao",
-          "bank_id": "INDUS",
-          "account_type": "personal",
-          "pattern_id": "low_signal_1",
+          "pattern_id": "fan_2",
           "is_planted_mule": true,
-          "score": 12.5,
+          "score": 56.83,
+          "independent_families": 3,
           "predicted_positive": false,
           "reason_codes": [
-            "VELOCITY_SPIKE"
+            "MULTI_HOP_CHAIN",
+            "CROSS_BANK_RELAY",
+            "DOWNSTREAM_HUB_PAYOUT",
+            "NARROW_FUNNEL_CONCENTRATION"
           ],
           "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
+          "note": "Planted mule stayed below operational alert threshold/gate."
         },
         {
-          "account_id": "EVA-MLS-ARA-047",
-          "display_name": "Nikhil Sinha",
-          "bank_id": "ARAV",
+          "account_id": "MT-I-5618",
+          "display_name": "BlueRiver Commerce",
+          "bank_id": "INDUS",
           "account_type": "personal",
-          "pattern_id": "low_signal_3",
+          "pattern_id": "chain_4",
           "is_planted_mule": true,
-          "score": 0.0,
+          "score": 43.5,
+          "independent_families": 3,
           "predicted_positive": false,
-          "reason_codes": [],
+          "reason_codes": [
+            "DOWNSTREAM_HUB_PAYOUT",
+            "CROSS_BANK_RELAY",
+            "NARROW_FUNNEL_CONCENTRATION"
+          ],
           "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
+          "note": "Planted mule stayed below operational alert threshold/gate."
         },
         {
-          "account_id": "EVA-MLS-KAV-045",
-          "display_name": "Tanvi Banerjee",
-          "bank_id": "KAVRI",
+          "account_id": "MT-S-7306",
+          "display_name": "Varun Sinha",
+          "bank_id": "SOVRN",
           "account_type": "personal",
           "pattern_id": "low_signal_2",
           "is_planted_mule": true,
           "score": 0.0,
+          "independent_families": 0,
           "predicted_positive": false,
           "reason_codes": [],
           "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
+          "note": "Planted mule stayed below operational alert threshold/gate."
         },
         {
-          "account_id": "EVA-MLS-KAV-046",
-          "display_name": "Sneha Banerjee",
-          "bank_id": "KAVRI",
+          "account_id": "MT-S-9161",
+          "display_name": "Shreya Verma",
+          "bank_id": "SOVRN",
           "account_type": "personal",
-          "pattern_id": "low_signal_3",
+          "pattern_id": "low_signal_1",
           "is_planted_mule": true,
           "score": 0.0,
+          "independent_families": 0,
           "predicted_positive": false,
           "reason_codes": [],
           "classification": "FN",
-          "note": "Low-signal planted mule with slower dwell times or sparse layering fell below threshold."
+          "note": "Planted mule stayed below operational alert threshold/gate."
         },
         {
-          "account_id": "EVA-MCH-ARA-015",
-          "display_name": "OmniRoute Enterprises 15",
-          "bank_id": "ARAV",
-          "account_type": "personal",
-          "pattern_id": "chain_4",
-          "is_planted_mule": true,
-          "score": 98.47,
-          "predicted_positive": true,
-          "reason_codes": [
-            "RAPID_PASS_THROUGH",
-            "MULTI_HOP_CHAIN",
-            "VELOCITY_SPIKE",
-            "CROSS_BANK_RELAY",
-            "DOWNSTREAM_HUB_PAYOUT",
-            "NARROW_FUNNEL_CONCENTRATION"
-          ],
-          "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
-        },
-        {
-          "account_id": "EVA-MCH-IND-004",
-          "display_name": "RapidClear Desk 4",
+          "account_id": "MT-I-3170",
+          "display_name": "AmberLeaf Retail",
           "bank_id": "INDUS",
           "account_type": "personal",
-          "pattern_id": "chain_1",
+          "pattern_id": "chain_5",
           "is_planted_mule": true,
-          "score": 96.19,
+          "score": 97.9,
+          "independent_families": 5,
           "predicted_positive": true,
           "reason_codes": [
             "RAPID_PASS_THROUGH",
@@ -1543,36 +1840,38 @@
             "NARROW_FUNNEL_CONCENTRATION"
           ],
           "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
+          "note": "Detected coordinated mule account with evidence-backed signals."
         },
         {
-          "account_id": "EVA-MCH-ARA-008",
-          "display_name": "BrightSpan Trading 8",
-          "bank_id": "ARAV",
+          "account_id": "MT-I-2966",
+          "display_name": "RiverStone Ventures",
+          "bank_id": "INDUS",
           "account_type": "personal",
-          "pattern_id": "chain_2",
+          "pattern_id": "chain_3",
           "is_planted_mule": true,
-          "score": 95.69,
+          "score": 97.33,
+          "independent_families": 5,
           "predicted_positive": true,
           "reason_codes": [
             "RAPID_PASS_THROUGH",
-            "MULTI_HOP_CHAIN",
-            "VELOCITY_SPIKE",
+            "CLOSED_TRANSFER_LOOP",
+            "NEW_ACCOUNT_HIGH_VELOCITY",
             "CROSS_BANK_RELAY",
             "DOWNSTREAM_HUB_PAYOUT",
             "NARROW_FUNNEL_CONCENTRATION"
           ],
           "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
+          "note": "Detected coordinated mule account with evidence-backed signals."
         },
         {
-          "account_id": "EVA-MLC-KAV-039",
-          "display_name": "FluxGate Trading Loop 39",
-          "bank_id": "KAVRI",
+          "account_id": "MT-S-9891",
+          "display_name": "Meridian Goods Co",
+          "bank_id": "SOVRN",
           "account_type": "personal",
-          "pattern_id": "loop_2",
+          "pattern_id": "loop_3",
           "is_planted_mule": true,
-          "score": 92.58,
+          "score": 92.5,
+          "independent_families": 5,
           "predicted_positive": true,
           "reason_codes": [
             "RAPID_PASS_THROUGH",
@@ -1582,43 +1881,2310 @@
             "CROSS_BANK_RELAY"
           ],
           "classification": "TP",
-          "note": "Correctly surfaced coordinated mule account with transaction-backed reason codes."
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        },
+        {
+          "account_id": "MT-A-8893",
+          "display_name": "BlueRiver Commerce",
+          "bank_id": "ARAV",
+          "account_type": "personal",
+          "pattern_id": "loop_3",
+          "is_planted_mule": true,
+          "score": 92.5,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "NARROW_FUNNEL_CONCENTRATION",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
         }
       ],
       "multi_seed_summary": [
         {
           "dataset_id": "eval_dev",
           "seed": 101,
-          "local_precision": 1.0,
-          "local_recall": 0.6136,
-          "shared_precision": 0.925,
-          "shared_recall": 0.8409,
-          "shared_f1": 0.8809,
-          "merchant_fp_shared": 0
+          "split": "dev",
+          "local_op_recall": 0.381,
+          "shared_op_precision": 0.9459,
+          "shared_op_recall": 0.8333,
+          "shared_op_f1": 0.886,
+          "shared_55_f1": 0.7912,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 21
         },
         {
           "dataset_id": "eval_heldout",
           "seed": 2026,
-          "local_precision": 0.9643,
-          "local_recall": 0.587,
-          "shared_precision": 0.8298,
-          "shared_recall": 0.8478,
-          "shared_f1": 0.8387,
-          "merchant_fp_shared": 0
+          "split": "heldout",
+          "local_op_recall": 0.3913,
+          "shared_op_precision": 1.0,
+          "shared_op_recall": 0.8261,
+          "shared_op_f1": 0.9048,
+          "shared_55_f1": 0.8571,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 24
         },
         {
           "dataset_id": "eval_heldout_b",
           "seed": 777,
-          "local_precision": 0.9667,
-          "local_recall": 0.617,
-          "shared_precision": 0.7885,
-          "shared_recall": 0.8723,
-          "shared_f1": 0.8283,
-          "merchant_fp_shared": 0
+          "split": "heldout",
+          "local_op_recall": 0.3488,
+          "shared_op_precision": 0.9231,
+          "shared_op_recall": 0.8372,
+          "shared_op_f1": 0.8781,
+          "shared_55_f1": 0.8132,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 23
+        },
+        {
+          "dataset_id": "challenge_blind",
+          "seed": 314159,
+          "split": "blind_challenge",
+          "local_op_recall": 0.56,
+          "shared_op_precision": 0.7812,
+          "shared_op_recall": 1.0,
+          "shared_op_f1": 0.8772,
+          "shared_55_f1": 0.7042,
+          "merchant_fp_shared_op": 1,
+          "merchant_total": 25
         }
       ],
+      "pooled_summary": {
+        "cohorts": "eval_heldout + eval_heldout_b + challenge_blind (excludes eval_dev)",
+        "tp": 99,
+        "fp": 10,
+        "tn": 686,
+        "fn": 15,
+        "precision": 0.9083,
+        "recall": 0.8684,
+        "f1": 0.8879,
+        "merchant_fp": 1,
+        "merchant_total": 72
+      },
+      "detection_timeline_summary": {
+        "dataset_id": "eval_heldout",
+        "seed": 2026,
+        "sampling_interval_hours": 12.0,
+        "policy_version": "v2.0",
+        "operational_threshold": 65.0,
+        "total_planted_mules": 46,
+        "both_detected": 19,
+        "shared_only": 19,
+        "local_only": 0,
+        "neither_detected": 8,
+        "median_lead_time_minutes": 0.0,
+        "p90_lead_time_minutes": 0.0,
+        "median_home_delay_minutes": 2040.0,
+        "median_shared_delay_minutes": 2070.0,
+        "min_lead_time_minutes": 0.0,
+        "negative_or_zero_lead_count": 19,
+        "sample_cases": [
+          {
+            "account_id": "MT-A-1012",
+            "pattern_id": "fan_1",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-2014",
+            "pattern_id": "low_signal_3",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": null,
+            "lead_time_minutes": null,
+            "outcome": "neither_detected"
+          },
+          {
+            "account_id": "MT-A-3545",
+            "pattern_id": "fan_3",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-15T12:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-3980",
+            "pattern_id": "chain_5",
+            "home_first_alert_at": "2026-12-12T12:00:00Z",
+            "shared_first_alert_at": "2026-12-12T12:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-5712",
+            "pattern_id": "loop_2",
+            "home_first_alert_at": "2026-12-14T12:00:00Z",
+            "shared_first_alert_at": "2026-12-14T12:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-6215",
+            "pattern_id": "chain_1",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-15T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-8893",
+            "pattern_id": "loop_3",
+            "home_first_alert_at": "2026-12-14T00:00:00Z",
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-9306",
+            "pattern_id": "chain_2",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-15T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-9937",
+            "pattern_id": "fan_2",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-16T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-I-1836",
+            "pattern_id": "fan_2",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": null,
+            "lead_time_minutes": null,
+            "outcome": "neither_detected"
+          }
+        ],
+        "compute_ms": 1730.03
+      },
+      "merchant_ablation": {
+        "dataset_id": "eval_heldout",
+        "seed": 2026,
+        "policy_version": "v2.0",
+        "threshold": 65.0,
+        "enabled_precision": 1.0,
+        "enabled_recall": 0.8261,
+        "enabled_f1": 0.9048,
+        "enabled_merchant_fp": 0,
+        "merchant_total": 24,
+        "enabled_alerts": 38,
+        "disabled_precision": 1.0,
+        "disabled_recall": 0.8261,
+        "disabled_f1": 0.9048,
+        "disabled_merchant_fp": 0,
+        "disabled_alerts": 38,
+        "delta_merchant_fp": 0,
+        "delta_f1": 0.0
+      },
+      "benchmark": {
+        "dataset_id": "benchmark_1k",
+        "account_count": 1006,
+        "transaction_count": 10285,
+        "trials": 3,
+        "cold_ms": 319.45,
+        "pipeline_compute_ms": 319.45,
+        "p95_compute_ms": 395.9,
+        "under_2s_target": true,
+        "high_risk_count": 82,
+        "timing_boundary": "graph_build + feature_extraction + scoring (excludes HTTP serialization)"
+      },
+      "disclaimer": "All metrics are measured on reproducible synthetic datasets. Score-threshold mode and operational alert mode (including the >=2 independent-family gate) are reported separately. Thresholds are frozen from eval_dev prior to held-out and blind challenge evaluation."
+    },
+    "eval_heldout_b": {
+      "schema_version": "v2.0",
+      "dataset_id": "eval_heldout_b",
+      "seed": 777,
+      "at": "2026-12-17T00:00:00Z",
+      "threshold": 55.0,
+      "is_exploratory_threshold": false,
+      "operational_threshold": 65.0,
+      "policy_version": "v2.0",
+      "account_count": 285,
+      "transaction_count": 2410,
+      "total_positives": 43,
+      "total_negatives": 242,
+      "merchant_count": 23,
+      "runtime_info": {
+        "python": "3.12.8",
+        "platform": "Windows 11",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "if_fit_ms": "159.36",
+        "timing_note": "pipeline_compute_ms isolates graph+feature+scoring; api_response_ms includes ablations, multi-seed, timeline & serialization."
+      },
+      "api_response_ms": 2942.35,
+      "modes": [
+        {
+          "mode": "local_rules_baseline",
+          "label": "Local Rules Baseline",
+          "description": "Volume, tx count, and 6h burst rules on home-bank view (no graph or merchant offset).",
+          "policy_type": "score_threshold",
+          "threshold": 50.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 21,
+            "fp": 57,
+            "tn": 185,
+            "fn": 22
+          },
+          "precision": 0.2692,
+          "recall": 0.4884,
+          "f1": 0.3471,
+          "false_positive_rate": 0.2355,
+          "merchant_total": 23,
+          "merchant_false_positives": 23,
+          "merchant_fpr": 1.0,
+          "total_positives": 43,
+          "total_negatives": 242,
+          "flagged_count": 78,
+          "compute_latency_ms": 0.38,
+          "matched_budget_k": 48,
+          "matched_budget_precision": 0.1458,
+          "matched_budget_recall": 0.1628,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1282,
+              "recall": 0.814
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.1086,
+              "recall": 0.5581
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.1644,
+              "recall": 0.5581
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.2143,
+              "recall": 0.4884
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.1538,
+              "recall": 0.186
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.1143,
+              "recall": 0.093
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.125,
+              "recall": 0.093
+            },
+            {
+              "threshold": 85.0,
+              "precision": 0.1071,
+              "recall": 0.0698
+            }
+          ]
+        },
+        {
+          "mode": "local_behavioral_baseline",
+          "label": "Local Behavioral Baseline",
+          "description": "Stronger home-bank pass-through, velocity, concentration & retail offset (no multi-bank graph).",
+          "policy_type": "score_threshold",
+          "threshold": 55.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 20,
+            "fp": 13,
+            "tn": 229,
+            "fn": 23
+          },
+          "precision": 0.6061,
+          "recall": 0.4651,
+          "f1": 0.5263,
+          "false_positive_rate": 0.0537,
+          "merchant_total": 23,
+          "merchant_false_positives": 1,
+          "merchant_fpr": 0.0435,
+          "total_positives": 43,
+          "total_negatives": 242,
+          "flagged_count": 33,
+          "compute_latency_ms": 0.39,
+          "matched_budget_k": 48,
+          "matched_budget_precision": 0.4375,
+          "matched_budget_recall": 0.4884,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1286,
+              "recall": 0.6279
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.1399,
+              "recall": 0.6279
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.1901,
+              "recall": 0.5349
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.2651,
+              "recall": 0.5116
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.6061,
+              "recall": 0.4651
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.72,
+              "recall": 0.4186
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.4186
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.2093
+            }
+          ]
+        },
+        {
+          "mode": "local_graph_aware",
+          "label": "Local Graph-Aware",
+          "description": "Full explainable graph & behavioral engine evaluated strictly on home-bank visibility.",
+          "policy_type": "score_threshold",
+          "threshold": 55.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 23,
+            "fp": 0,
+            "tn": 242,
+            "fn": 20
+          },
+          "precision": 1.0,
+          "recall": 0.5349,
+          "f1": 0.697,
+          "false_positive_rate": 0.0,
+          "merchant_total": 23,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 43,
+          "total_negatives": 242,
+          "flagged_count": 23,
+          "compute_latency_ms": 85.0,
+          "matched_budget_k": 48,
+          "matched_budget_precision": 0.5833,
+          "matched_budget_recall": 0.6512,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1667,
+              "recall": 0.7442
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2679,
+              "recall": 0.6977
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.4746,
+              "recall": 0.6512
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.7222,
+              "recall": 0.6047
+            },
+            {
+              "threshold": 55.0,
+              "precision": 1.0,
+              "recall": 0.5349
+            },
+            {
+              "threshold": 65.0,
+              "precision": 1.0,
+              "recall": 0.3488
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.0233
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.0
+            }
+          ]
+        },
+        {
+          "mode": "cross_bank_graph_aware",
+          "label": "Cross-Bank Graph-Aware",
+          "description": "Same explainable engine with shared cross-bank visibility across all four fictional banks.",
+          "policy_type": "score_threshold",
+          "threshold": 55.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 37,
+            "fp": 11,
+            "tn": 231,
+            "fn": 6
+          },
+          "precision": 0.7708,
+          "recall": 0.8605,
+          "f1": 0.8132,
+          "false_positive_rate": 0.0455,
+          "merchant_total": 23,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 43,
+          "total_negatives": 242,
+          "flagged_count": 48,
+          "compute_latency_ms": 39.4,
+          "matched_budget_k": 48,
+          "matched_budget_precision": 0.7708,
+          "matched_budget_recall": 0.8605,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1869,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2891,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.4253,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.6066,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.7708,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.9231,
+              "recall": 0.8372
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.5116
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.3256
+            }
+          ]
+        },
+        {
+          "mode": "isolation_forest",
+          "label": "Isolation Forest (Experimental)",
+          "description": "Unsupervised anomaly model trained on canonically sorted eval_dev features (zero labels).",
+          "policy_type": "score_threshold",
+          "threshold": 60.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 16,
+            "fp": 31,
+            "tn": 211,
+            "fn": 27
+          },
+          "precision": 0.3404,
+          "recall": 0.3721,
+          "f1": 0.3555,
+          "false_positive_rate": 0.1281,
+          "merchant_total": 23,
+          "merchant_false_positives": 18,
+          "merchant_fpr": 0.7826,
+          "total_positives": 43,
+          "total_negatives": 242,
+          "flagged_count": 47,
+          "compute_latency_ms": 6.61,
+          "matched_budget_k": 48,
+          "matched_budget_precision": 0.3333,
+          "matched_budget_recall": 0.3721,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.2376,
+              "recall": 1.0
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.3139,
+              "recall": 1.0
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.3945,
+              "recall": 1.0
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.4024,
+              "recall": 0.7674
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.3667,
+              "recall": 0.5116
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.3947,
+              "recall": 0.3488
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.5238,
+              "recall": 0.2558
+            },
+            {
+              "threshold": 85.0,
+              "precision": 0.4286,
+              "recall": 0.1395
+            }
+          ]
+        }
+      ],
+      "operational_modes": [
+        {
+          "mode": "local_behavioral_baseline",
+          "label": "Local Behavioral Baseline",
+          "description": "Home-bank behavioral baseline with operational cutoff >=65 and >=2 families.",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 18,
+            "fp": 7,
+            "tn": 235,
+            "fn": 25
+          },
+          "precision": 0.72,
+          "recall": 0.4186,
+          "f1": 0.5294,
+          "false_positive_rate": 0.0289,
+          "merchant_total": 23,
+          "merchant_false_positives": 1,
+          "merchant_fpr": 0.0435,
+          "total_positives": 43,
+          "total_negatives": 242,
+          "flagged_count": 25,
+          "compute_latency_ms": 0.39,
+          "matched_budget_k": 39,
+          "matched_budget_precision": 0.5385,
+          "matched_budget_recall": 0.4884,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1913,
+              "recall": 0.5116
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.1913,
+              "recall": 0.5116
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.1913,
+              "recall": 0.5116
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.2651,
+              "recall": 0.5116
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.6061,
+              "recall": 0.4651
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.72,
+              "recall": 0.4186
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.4186
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.2093
+            }
+          ]
+        },
+        {
+          "mode": "local_graph_aware",
+          "label": "Local Graph-Aware",
+          "description": "Home-bank graph engine with exact production alert gate (>=65, >=2 families).",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 15,
+            "fp": 0,
+            "tn": 242,
+            "fn": 28
+          },
+          "precision": 1.0,
+          "recall": 0.3488,
+          "f1": 0.5172,
+          "false_positive_rate": 0.0,
+          "merchant_total": 23,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 43,
+          "total_negatives": 242,
+          "flagged_count": 15,
+          "compute_latency_ms": 85.0,
+          "matched_budget_k": 39,
+          "matched_budget_precision": 0.6923,
+          "matched_budget_recall": 0.6279,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.223,
+              "recall": 0.7209
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2679,
+              "recall": 0.6977
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.4746,
+              "recall": 0.6512
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.7222,
+              "recall": 0.6047
+            },
+            {
+              "threshold": 55.0,
+              "precision": 1.0,
+              "recall": 0.5349
+            },
+            {
+              "threshold": 65.0,
+              "precision": 1.0,
+              "recall": 0.3488
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.0233
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.0
+            }
+          ]
+        },
+        {
+          "mode": "cross_bank_graph_aware",
+          "label": "Cross-Bank Graph-Aware",
+          "description": "Shared cross-bank engine with exact production alert gate (>=65, >=2 families).",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 36,
+            "fp": 3,
+            "tn": 239,
+            "fn": 7
+          },
+          "precision": 0.9231,
+          "recall": 0.8372,
+          "f1": 0.8781,
+          "false_positive_rate": 0.0124,
+          "merchant_total": 23,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 43,
+          "total_negatives": 242,
+          "flagged_count": 39,
+          "compute_latency_ms": 39.4,
+          "matched_budget_k": 39,
+          "matched_budget_precision": 0.9231,
+          "matched_budget_recall": 0.8372,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.2483,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2891,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.4253,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.6066,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.7708,
+              "recall": 0.8605
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.9231,
+              "recall": 0.8372
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.5116
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.3256
+            }
+          ]
+        }
+      ],
+      "ablations": [
+        {
+          "ablation_id": "no_cross_bank",
+          "label": "Without Cross-Bank Context",
+          "description": "Zeroes the 10-pt cross-bank layering family.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.5116,
+          "f1": 0.6769,
+          "merchant_false_positives": 0,
+          "merchant_total": 23,
+          "flagged_count": 22,
+          "delta_f1_vs_full": -0.2012
+        },
+        {
+          "ablation_id": "no_merchant_context",
+          "label": "Without Merchant Context Offset",
+          "description": "Disables up-to-20-pt retail context reduction.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 0.9231,
+          "recall": 0.8372,
+          "f1": 0.8781,
+          "merchant_false_positives": 0,
+          "merchant_total": 23,
+          "flagged_count": 39,
+          "delta_f1_vs_full": 0.0
+        },
+        {
+          "ablation_id": "no_pass_through",
+          "label": "Without Pass-Through Family",
+          "description": "Zeroes the 30-pt rapid pass-through family.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 0.875,
+          "recall": 0.1628,
+          "f1": 0.2745,
+          "merchant_false_positives": 0,
+          "merchant_total": 23,
+          "flagged_count": 8,
+          "delta_f1_vs_full": -0.6036
+        },
+        {
+          "ablation_id": "no_network_structure",
+          "label": "Without Network Structure",
+          "description": "Zeroes multi-hop chains, loops, and hub payout propagation.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.2326,
+          "f1": 0.3774,
+          "merchant_false_positives": 0,
+          "merchant_total": 23,
+          "flagged_count": 10,
+          "delta_f1_vs_full": -0.5007
+        },
+        {
+          "ablation_id": "no_concentration",
+          "label": "Without Concentration / Fan",
+          "description": "Zeroes fan-in/out and narrow funnel signals.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 0.9524,
+          "recall": 0.4651,
+          "f1": 0.625,
+          "merchant_false_positives": 0,
+          "merchant_total": 23,
+          "flagged_count": 21,
+          "delta_f1_vs_full": -0.2531
+        },
+        {
+          "ablation_id": "no_velocity",
+          "label": "Without Velocity / Change",
+          "description": "Zeroes new-account velocity & burst signals.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.5116,
+          "f1": 0.6769,
+          "merchant_false_positives": 0,
+          "merchant_total": 23,
+          "flagged_count": 22,
+          "delta_f1_vs_full": -0.2012
+        }
+      ],
+      "examples": [
+        {
+          "account_id": "MT-I-4091",
+          "display_name": "Diya Desai",
+          "bank_id": "INDUS",
+          "account_type": "personal",
+          "pattern_id": "normal",
+          "is_planted_mule": false,
+          "score": 73.5,
+          "independent_families": 4,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "FP",
+          "note": "Legitimate account triggered >=65 operational alert gate."
+        },
+        {
+          "account_id": "MT-I-6554",
+          "display_name": "Tarun Kulkarni",
+          "bank_id": "INDUS",
+          "account_type": "personal",
+          "pattern_id": "normal",
+          "is_planted_mule": false,
+          "score": 71.62,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "PASS_THROUGH_RATIO",
+            "MULTI_HOP_CHAIN",
+            "RAPID_FAN_IN_OUT",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "FP",
+          "note": "Legitimate account triggered >=65 operational alert gate."
+        },
+        {
+          "account_id": "MT-I-4660",
+          "display_name": "Aarav Agarwal",
+          "bank_id": "INDUS",
+          "account_type": "personal",
+          "pattern_id": "normal",
+          "is_planted_mule": false,
+          "score": 71.07,
+          "independent_families": 4,
+          "predicted_positive": true,
+          "reason_codes": [
+            "PASS_THROUGH_RATIO",
+            "LINKED_SUSPICIOUS_CLUSTER",
+            "RAPID_FAN_IN_OUT",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "FP",
+          "note": "Legitimate account triggered >=65 operational alert gate."
+        },
+        {
+          "account_id": "MT-S-7906",
+          "display_name": "AmberLeaf Retail",
+          "bank_id": "SOVRN",
+          "account_type": "personal",
+          "pattern_id": "fan_4",
+          "is_planted_mule": true,
+          "score": 56.83,
+          "independent_families": 3,
+          "predicted_positive": false,
+          "reason_codes": [
+            "MULTI_HOP_CHAIN",
+            "CROSS_BANK_RELAY",
+            "DOWNSTREAM_HUB_PAYOUT",
+            "NARROW_FUNNEL_CONCENTRATION"
+          ],
+          "classification": "FN",
+          "note": "Planted mule stayed below operational alert threshold/gate."
+        },
+        {
+          "account_id": "MT-K-8405",
+          "display_name": "Siddharth Verma",
+          "bank_id": "KAVRI",
+          "account_type": "personal",
+          "pattern_id": "low_signal_3",
+          "is_planted_mule": true,
+          "score": 3.5,
+          "independent_families": 0,
+          "predicted_positive": false,
+          "reason_codes": [
+            "PASS_THROUGH_RATIO"
+          ],
+          "classification": "FN",
+          "note": "Planted mule stayed below operational alert threshold/gate."
+        },
+        {
+          "account_id": "MT-A-1527",
+          "display_name": "Dev Verma",
+          "bank_id": "ARAV",
+          "account_type": "personal",
+          "pattern_id": "low_signal_3",
+          "is_planted_mule": true,
+          "score": 0.0,
+          "independent_families": 0,
+          "predicted_positive": false,
+          "reason_codes": [],
+          "classification": "FN",
+          "note": "Planted mule stayed below operational alert threshold/gate."
+        },
+        {
+          "account_id": "MT-S-7174",
+          "display_name": "Nikhil Mehta",
+          "bank_id": "SOVRN",
+          "account_type": "personal",
+          "pattern_id": "low_signal_1",
+          "is_planted_mule": true,
+          "score": 0.0,
+          "independent_families": 0,
+          "predicted_positive": false,
+          "reason_codes": [],
+          "classification": "FN",
+          "note": "Planted mule stayed below operational alert threshold/gate."
+        },
+        {
+          "account_id": "MT-A-4932",
+          "display_name": "Horizon Line Mart",
+          "bank_id": "ARAV",
+          "account_type": "personal",
+          "pattern_id": "chain_4",
+          "is_planted_mule": true,
+          "score": 99.9,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "NEW_ACCOUNT_HIGH_VELOCITY",
+            "CROSS_BANK_RELAY",
+            "DOWNSTREAM_HUB_PAYOUT",
+            "NARROW_FUNNEL_CONCENTRATION"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        },
+        {
+          "account_id": "MT-I-6489",
+          "display_name": "WestWind Supplies",
+          "bank_id": "INDUS",
+          "account_type": "personal",
+          "pattern_id": "chain_1",
+          "is_planted_mule": true,
+          "score": 93.44,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "PASS_THROUGH_RATIO",
+            "MULTI_HOP_CHAIN",
+            "NEW_ACCOUNT_HIGH_VELOCITY",
+            "CROSS_BANK_RELAY",
+            "DOWNSTREAM_HUB_PAYOUT",
+            "NARROW_FUNNEL_CONCENTRATION"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        },
+        {
+          "account_id": "MT-S-3357",
+          "display_name": "Horizon Line Mart",
+          "bank_id": "SOVRN",
+          "account_type": "personal",
+          "pattern_id": "chain_1",
+          "is_planted_mule": true,
+          "score": 91.25,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "NARROW_FUNNEL_CONCENTRATION",
+            "NEW_ACCOUNT_HIGH_VELOCITY",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        },
+        {
+          "account_id": "MT-S-5057",
+          "display_name": "RiverStone Ventures",
+          "bank_id": "SOVRN",
+          "account_type": "personal",
+          "pattern_id": "chain_3",
+          "is_planted_mule": true,
+          "score": 90.54,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "NARROW_FUNNEL_CONCENTRATION",
+            "NEW_ACCOUNT_HIGH_VELOCITY",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        }
+      ],
+      "multi_seed_summary": [
+        {
+          "dataset_id": "eval_dev",
+          "seed": 101,
+          "split": "dev",
+          "local_op_recall": 0.381,
+          "shared_op_precision": 0.9459,
+          "shared_op_recall": 0.8333,
+          "shared_op_f1": 0.886,
+          "shared_55_f1": 0.7912,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 21
+        },
+        {
+          "dataset_id": "eval_heldout",
+          "seed": 2026,
+          "split": "heldout",
+          "local_op_recall": 0.3913,
+          "shared_op_precision": 1.0,
+          "shared_op_recall": 0.8261,
+          "shared_op_f1": 0.9048,
+          "shared_55_f1": 0.8571,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 24
+        },
+        {
+          "dataset_id": "eval_heldout_b",
+          "seed": 777,
+          "split": "heldout",
+          "local_op_recall": 0.3488,
+          "shared_op_precision": 0.9231,
+          "shared_op_recall": 0.8372,
+          "shared_op_f1": 0.8781,
+          "shared_55_f1": 0.8132,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 23
+        },
+        {
+          "dataset_id": "challenge_blind",
+          "seed": 314159,
+          "split": "blind_challenge",
+          "local_op_recall": 0.56,
+          "shared_op_precision": 0.7812,
+          "shared_op_recall": 1.0,
+          "shared_op_f1": 0.8772,
+          "shared_55_f1": 0.7042,
+          "merchant_fp_shared_op": 1,
+          "merchant_total": 25
+        }
+      ],
+      "pooled_summary": {
+        "cohorts": "eval_heldout + eval_heldout_b + challenge_blind (excludes eval_dev)",
+        "tp": 99,
+        "fp": 10,
+        "tn": 686,
+        "fn": 15,
+        "precision": 0.9083,
+        "recall": 0.8684,
+        "f1": 0.8879,
+        "merchant_fp": 1,
+        "merchant_total": 72
+      },
+      "detection_timeline_summary": {
+        "dataset_id": "eval_heldout_b",
+        "seed": 777,
+        "sampling_interval_hours": 12.0,
+        "policy_version": "v2.0",
+        "operational_threshold": 65.0,
+        "total_planted_mules": 43,
+        "both_detected": 15,
+        "shared_only": 21,
+        "local_only": 0,
+        "neither_detected": 7,
+        "median_lead_time_minutes": 0.0,
+        "p90_lead_time_minutes": 720.0,
+        "median_home_delay_minutes": 2100.0,
+        "median_shared_delay_minutes": 2100.0,
+        "min_lead_time_minutes": 0.0,
+        "negative_or_zero_lead_count": 13,
+        "sample_cases": [
+          {
+            "account_id": "MT-A-1527",
+            "pattern_id": "low_signal_3",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": null,
+            "lead_time_minutes": null,
+            "outcome": "neither_detected"
+          },
+          {
+            "account_id": "MT-A-2883",
+            "pattern_id": "fan_3",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-15T12:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-2893",
+            "pattern_id": "loop_2",
+            "home_first_alert_at": "2026-12-12T12:00:00Z",
+            "shared_first_alert_at": "2026-12-12T12:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-3598",
+            "pattern_id": "chain_3",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-12T12:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-3922",
+            "pattern_id": "chain_2",
+            "home_first_alert_at": "2026-12-14T00:00:00Z",
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-4324",
+            "pattern_id": "chain_1",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-12T12:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-4932",
+            "pattern_id": "chain_4",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-15T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-4984",
+            "pattern_id": "fan_2",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-14T12:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-6916",
+            "pattern_id": "fan_4",
+            "home_first_alert_at": "2026-12-13T12:00:00Z",
+            "shared_first_alert_at": "2026-12-13T12:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-9693",
+            "pattern_id": "fan_1",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-16T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          }
+        ],
+        "compute_ms": 1786.66
+      },
+      "merchant_ablation": {
+        "dataset_id": "eval_heldout_b",
+        "seed": 777,
+        "policy_version": "v2.0",
+        "threshold": 65.0,
+        "enabled_precision": 0.9231,
+        "enabled_recall": 0.8372,
+        "enabled_f1": 0.8781,
+        "enabled_merchant_fp": 0,
+        "merchant_total": 23,
+        "enabled_alerts": 39,
+        "disabled_precision": 0.9231,
+        "disabled_recall": 0.8372,
+        "disabled_f1": 0.8781,
+        "disabled_merchant_fp": 0,
+        "disabled_alerts": 39,
+        "delta_merchant_fp": 0,
+        "delta_f1": 0.0
+      },
       "benchmark": null,
-      "disclaimer": "All metrics are measured on reproducible held-out synthetic datasets with overlapping behavioral distributions. Thresholds are tuned on eval_dev and applied unchanged to held-out seeds."
+      "disclaimer": "All metrics are measured on reproducible synthetic datasets. Score-threshold mode and operational alert mode (including the >=2 independent-family gate) are reported separately. Thresholds are frozen from eval_dev prior to held-out and blind challenge evaluation."
+    },
+    "challenge_blind": {
+      "schema_version": "v2.0",
+      "dataset_id": "challenge_blind",
+      "seed": 314159,
+      "at": "2026-12-17T00:00:00Z",
+      "threshold": 55.0,
+      "is_exploratory_threshold": false,
+      "operational_threshold": 65.0,
+      "policy_version": "v2.0",
+      "account_count": 231,
+      "transaction_count": 1843,
+      "total_positives": 25,
+      "total_negatives": 206,
+      "merchant_count": 25,
+      "runtime_info": {
+        "python": "3.12.8",
+        "platform": "Windows 11",
+        "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "if_fit_ms": "159.36",
+        "timing_note": "pipeline_compute_ms isolates graph+feature+scoring; api_response_ms includes ablations, multi-seed, timeline & serialization."
+      },
+      "api_response_ms": 2593.47,
+      "modes": [
+        {
+          "mode": "local_rules_baseline",
+          "label": "Local Rules Baseline",
+          "description": "Volume, tx count, and 6h burst rules on home-bank view (no graph or merchant offset).",
+          "policy_type": "score_threshold",
+          "threshold": 50.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 16,
+            "fp": 40,
+            "tn": 166,
+            "fn": 9
+          },
+          "precision": 0.2857,
+          "recall": 0.64,
+          "f1": 0.395,
+          "false_positive_rate": 0.1942,
+          "merchant_total": 25,
+          "merchant_false_positives": 22,
+          "merchant_fpr": 0.88,
+          "total_positives": 25,
+          "total_negatives": 206,
+          "flagged_count": 56,
+          "compute_latency_ms": 0.35,
+          "matched_budget_k": 46,
+          "matched_budget_precision": 0.2174,
+          "matched_budget_recall": 0.4,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1126,
+              "recall": 1.0
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.1351,
+              "recall": 1.0
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.1789,
+              "recall": 0.88
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.2439,
+              "recall": 0.8
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.1667,
+              "recall": 0.28
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.0938,
+              "recall": 0.12
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.1154,
+              "recall": 0.12
+            },
+            {
+              "threshold": 85.0,
+              "precision": 0.15,
+              "recall": 0.12
+            }
+          ]
+        },
+        {
+          "mode": "local_behavioral_baseline",
+          "label": "Local Behavioral Baseline",
+          "description": "Stronger home-bank pass-through, velocity, concentration & retail offset (no multi-bank graph).",
+          "policy_type": "score_threshold",
+          "threshold": 55.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 21,
+            "fp": 19,
+            "tn": 187,
+            "fn": 4
+          },
+          "precision": 0.525,
+          "recall": 0.84,
+          "f1": 0.6462,
+          "false_positive_rate": 0.0922,
+          "merchant_total": 25,
+          "merchant_false_positives": 4,
+          "merchant_fpr": 0.16,
+          "total_positives": 25,
+          "total_negatives": 206,
+          "flagged_count": 40,
+          "compute_latency_ms": 0.37,
+          "matched_budget_k": 46,
+          "matched_budget_precision": 0.4565,
+          "matched_budget_recall": 0.84,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1366,
+              "recall": 1.0
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.1462,
+              "recall": 1.0
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.2054,
+              "recall": 0.92
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.2987,
+              "recall": 0.92
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.525,
+              "recall": 0.84
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.75,
+              "recall": 0.72
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.7895,
+              "recall": 0.6
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.4
+            }
+          ]
+        },
+        {
+          "mode": "local_graph_aware",
+          "label": "Local Graph-Aware",
+          "description": "Full explainable graph & behavioral engine evaluated strictly on home-bank visibility.",
+          "policy_type": "score_threshold",
+          "threshold": 55.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 18,
+            "fp": 8,
+            "tn": 198,
+            "fn": 7
+          },
+          "precision": 0.6923,
+          "recall": 0.72,
+          "f1": 0.7059,
+          "false_positive_rate": 0.0388,
+          "merchant_total": 25,
+          "merchant_false_positives": 4,
+          "merchant_fpr": 0.16,
+          "total_positives": 25,
+          "total_negatives": 206,
+          "flagged_count": 26,
+          "compute_latency_ms": 79.4,
+          "matched_budget_k": 46,
+          "matched_budget_precision": 0.4565,
+          "matched_budget_recall": 0.84,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1471,
+              "recall": 1.0
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.219,
+              "recall": 0.92
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.3684,
+              "recall": 0.84
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.5263,
+              "recall": 0.8
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.6923,
+              "recall": 0.72
+            },
+            {
+              "threshold": 65.0,
+              "precision": 1.0,
+              "recall": 0.56
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.24
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.0
+            }
+          ]
+        },
+        {
+          "mode": "cross_bank_graph_aware",
+          "label": "Cross-Bank Graph-Aware",
+          "description": "Same explainable engine with shared cross-bank visibility across all four fictional banks.",
+          "policy_type": "score_threshold",
+          "threshold": 55.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 25,
+            "fp": 21,
+            "tn": 185,
+            "fn": 0
+          },
+          "precision": 0.5435,
+          "recall": 1.0,
+          "f1": 0.7042,
+          "false_positive_rate": 0.1019,
+          "merchant_total": 25,
+          "merchant_false_positives": 4,
+          "merchant_fpr": 0.16,
+          "total_positives": 25,
+          "total_negatives": 206,
+          "flagged_count": 46,
+          "compute_latency_ms": 33.77,
+          "matched_budget_k": 46,
+          "matched_budget_precision": 0.5435,
+          "matched_budget_recall": 1.0,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1437,
+              "recall": 1.0
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2049,
+              "recall": 1.0
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.2941,
+              "recall": 1.0
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.3906,
+              "recall": 1.0
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.5435,
+              "recall": 1.0
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.7812,
+              "recall": 1.0
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.9583,
+              "recall": 0.92
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.72
+            }
+          ]
+        },
+        {
+          "mode": "isolation_forest",
+          "label": "Isolation Forest (Experimental)",
+          "description": "Unsupervised anomaly model trained on canonically sorted eval_dev features (zero labels).",
+          "policy_type": "score_threshold",
+          "threshold": 60.0,
+          "family_gate_applied": false,
+          "confusion_matrix": {
+            "tp": 22,
+            "fp": 29,
+            "tn": 177,
+            "fn": 3
+          },
+          "precision": 0.4314,
+          "recall": 0.88,
+          "f1": 0.579,
+          "false_positive_rate": 0.1408,
+          "merchant_total": 25,
+          "merchant_false_positives": 18,
+          "merchant_fpr": 0.72,
+          "total_positives": 25,
+          "total_negatives": 206,
+          "flagged_count": 51,
+          "compute_latency_ms": 6.68,
+          "matched_budget_k": 46,
+          "matched_budget_precision": 0.4565,
+          "matched_budget_recall": 0.84,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1748,
+              "recall": 1.0
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.25,
+              "recall": 1.0
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.3086,
+              "recall": 1.0
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.3235,
+              "recall": 0.88
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.3729,
+              "recall": 0.88
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.4615,
+              "recall": 0.72
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.5238,
+              "recall": 0.44
+            },
+            {
+              "threshold": 85.0,
+              "precision": 0.6667,
+              "recall": 0.32
+            }
+          ]
+        }
+      ],
+      "operational_modes": [
+        {
+          "mode": "local_behavioral_baseline",
+          "label": "Local Behavioral Baseline",
+          "description": "Home-bank behavioral baseline with operational cutoff >=65 and >=2 families.",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 18,
+            "fp": 6,
+            "tn": 200,
+            "fn": 7
+          },
+          "precision": 0.75,
+          "recall": 0.72,
+          "f1": 0.7347,
+          "false_positive_rate": 0.0291,
+          "merchant_total": 25,
+          "merchant_false_positives": 4,
+          "merchant_fpr": 0.16,
+          "total_positives": 25,
+          "total_negatives": 206,
+          "flagged_count": 24,
+          "compute_latency_ms": 0.37,
+          "matched_budget_k": 32,
+          "matched_budget_precision": 0.6562,
+          "matched_budget_recall": 0.84,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.2091,
+              "recall": 0.92
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2091,
+              "recall": 0.92
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.2091,
+              "recall": 0.92
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.2987,
+              "recall": 0.92
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.525,
+              "recall": 0.84
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.75,
+              "recall": 0.72
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.7895,
+              "recall": 0.6
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.4
+            }
+          ]
+        },
+        {
+          "mode": "local_graph_aware",
+          "label": "Local Graph-Aware",
+          "description": "Home-bank graph engine with exact production alert gate (>=65, >=2 families).",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 14,
+            "fp": 0,
+            "tn": 206,
+            "fn": 11
+          },
+          "precision": 1.0,
+          "recall": 0.56,
+          "f1": 0.7179,
+          "false_positive_rate": 0.0,
+          "merchant_total": 25,
+          "merchant_false_positives": 0,
+          "merchant_fpr": 0.0,
+          "total_positives": 25,
+          "total_negatives": 206,
+          "flagged_count": 14,
+          "compute_latency_ms": 79.4,
+          "matched_budget_k": 32,
+          "matched_budget_precision": 0.5938,
+          "matched_budget_recall": 0.76,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1855,
+              "recall": 0.92
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.219,
+              "recall": 0.92
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.3684,
+              "recall": 0.84
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.5263,
+              "recall": 0.8
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.6923,
+              "recall": 0.72
+            },
+            {
+              "threshold": 65.0,
+              "precision": 1.0,
+              "recall": 0.56
+            },
+            {
+              "threshold": 75.0,
+              "precision": 1.0,
+              "recall": 0.24
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.0
+            }
+          ]
+        },
+        {
+          "mode": "cross_bank_graph_aware",
+          "label": "Cross-Bank Graph-Aware",
+          "description": "Shared cross-bank engine with exact production alert gate (>=65, >=2 families).",
+          "policy_type": "operational_alert",
+          "threshold": 65.0,
+          "family_gate_applied": true,
+          "confusion_matrix": {
+            "tp": 25,
+            "fp": 7,
+            "tn": 199,
+            "fn": 0
+          },
+          "precision": 0.7812,
+          "recall": 1.0,
+          "f1": 0.8772,
+          "false_positive_rate": 0.034,
+          "merchant_total": 25,
+          "merchant_false_positives": 1,
+          "merchant_fpr": 0.04,
+          "total_positives": 25,
+          "total_negatives": 206,
+          "flagged_count": 32,
+          "compute_latency_ms": 33.77,
+          "matched_budget_k": 32,
+          "matched_budget_precision": 0.7812,
+          "matched_budget_recall": 1.0,
+          "tie_policy": "neutral_sha256_account_id",
+          "pr_curve": [
+            {
+              "threshold": 15.0,
+              "precision": 0.1825,
+              "recall": 1.0
+            },
+            {
+              "threshold": 25.0,
+              "precision": 0.2049,
+              "recall": 1.0
+            },
+            {
+              "threshold": 35.0,
+              "precision": 0.2941,
+              "recall": 1.0
+            },
+            {
+              "threshold": 45.0,
+              "precision": 0.3906,
+              "recall": 1.0
+            },
+            {
+              "threshold": 55.0,
+              "precision": 0.5435,
+              "recall": 1.0
+            },
+            {
+              "threshold": 65.0,
+              "precision": 0.7812,
+              "recall": 1.0
+            },
+            {
+              "threshold": 75.0,
+              "precision": 0.9583,
+              "recall": 0.92
+            },
+            {
+              "threshold": 85.0,
+              "precision": 1.0,
+              "recall": 0.72
+            }
+          ]
+        }
+      ],
+      "ablations": [
+        {
+          "ablation_id": "no_cross_bank",
+          "label": "Without Cross-Bank Context",
+          "description": "Zeroes the 10-pt cross-bank layering family.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 0.9615,
+          "recall": 1.0,
+          "f1": 0.9804,
+          "merchant_false_positives": 1,
+          "merchant_total": 25,
+          "flagged_count": 26,
+          "delta_f1_vs_full": 0.1032
+        },
+        {
+          "ablation_id": "no_merchant_context",
+          "label": "Without Merchant Context Offset",
+          "description": "Disables up-to-20-pt retail context reduction.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 0.7576,
+          "recall": 1.0,
+          "f1": 0.8621,
+          "merchant_false_positives": 1,
+          "merchant_total": 25,
+          "flagged_count": 33,
+          "delta_f1_vs_full": -0.0151
+        },
+        {
+          "ablation_id": "no_pass_through",
+          "label": "Without Pass-Through Family",
+          "description": "Zeroes the 30-pt rapid pass-through family.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.4,
+          "f1": 0.5714,
+          "merchant_false_positives": 0,
+          "merchant_total": 25,
+          "flagged_count": 10,
+          "delta_f1_vs_full": -0.3058
+        },
+        {
+          "ablation_id": "no_network_structure",
+          "label": "Without Network Structure",
+          "description": "Zeroes multi-hop chains, loops, and hub payout propagation.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 1.0,
+          "recall": 0.44,
+          "f1": 0.6111,
+          "merchant_false_positives": 0,
+          "merchant_total": 25,
+          "flagged_count": 11,
+          "delta_f1_vs_full": -0.2661
+        },
+        {
+          "ablation_id": "no_concentration",
+          "label": "Without Concentration / Fan",
+          "description": "Zeroes fan-in/out and narrow funnel signals.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 0.8065,
+          "recall": 1.0,
+          "f1": 0.8929,
+          "merchant_false_positives": 1,
+          "merchant_total": 25,
+          "flagged_count": 31,
+          "delta_f1_vs_full": 0.0157
+        },
+        {
+          "ablation_id": "no_velocity",
+          "label": "Without Velocity / Change",
+          "description": "Zeroes new-account velocity & burst signals.",
+          "definition": "family_points_zeroed_no_recalibration",
+          "precision": 0.9615,
+          "recall": 1.0,
+          "f1": 0.9804,
+          "merchant_false_positives": 1,
+          "merchant_total": 25,
+          "flagged_count": 26,
+          "delta_f1_vs_full": 0.1032
+        }
+      ],
+      "examples": [
+        {
+          "account_id": "MT-S-5856",
+          "display_name": "Meridian Goods Co",
+          "bank_id": "SOVRN",
+          "account_type": "merchant",
+          "pattern_id": "hard_legit_wholesale",
+          "is_planted_mule": false,
+          "score": 80.09,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "LINKED_SUSPICIOUS_CLUSTER",
+            "RAPID_FAN_IN_OUT",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "FP",
+          "note": "Legitimate account triggered >=65 operational alert gate."
+        },
+        {
+          "account_id": "MT-I-2496",
+          "display_name": "Harsh Nair",
+          "bank_id": "INDUS",
+          "account_type": "personal",
+          "pattern_id": "normal",
+          "is_planted_mule": false,
+          "score": 72.87,
+          "independent_families": 4,
+          "predicted_positive": true,
+          "reason_codes": [
+            "PASS_THROUGH_RATIO",
+            "MULTI_HOP_CHAIN",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "FP",
+          "note": "Legitimate account triggered >=65 operational alert gate."
+        },
+        {
+          "account_id": "MT-A-1645",
+          "display_name": "Karan Desai",
+          "bank_id": "ARAV",
+          "account_type": "personal",
+          "pattern_id": "normal",
+          "is_planted_mule": false,
+          "score": 71.0,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "PASS_THROUGH_RATIO",
+            "MULTI_HOP_CHAIN",
+            "SHARED_LAYER_PEERS",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "FP",
+          "note": "Legitimate account triggered >=65 operational alert gate."
+        },
+        {
+          "account_id": "MT-A-3959",
+          "display_name": "Shreya Bose",
+          "bank_id": "ARAV",
+          "account_type": "personal",
+          "pattern_id": "normal",
+          "is_planted_mule": false,
+          "score": 70.87,
+          "independent_families": 4,
+          "predicted_positive": true,
+          "reason_codes": [
+            "PASS_THROUGH_RATIO",
+            "MULTI_HOP_CHAIN",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "FP",
+          "note": "Legitimate account triggered >=65 operational alert gate."
+        },
+        {
+          "account_id": "MT-A-9564",
+          "display_name": "Kaveri Supply Desk",
+          "bank_id": "ARAV",
+          "account_type": "personal",
+          "pattern_id": "blind_chain_3",
+          "is_planted_mule": true,
+          "score": 100.0,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY",
+            "DOWNSTREAM_HUB_PAYOUT",
+            "NARROW_FUNNEL_CONCENTRATION"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        },
+        {
+          "account_id": "MT-S-8623",
+          "display_name": "Malabar Fresh Co",
+          "bank_id": "SOVRN",
+          "account_type": "personal",
+          "pattern_id": "blind_chain_1",
+          "is_planted_mule": true,
+          "score": 99.9,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY",
+            "DOWNSTREAM_HUB_PAYOUT",
+            "NARROW_FUNNEL_CONCENTRATION"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        },
+        {
+          "account_id": "MT-A-1997",
+          "display_name": "Malabar Fresh Co",
+          "bank_id": "ARAV",
+          "account_type": "personal",
+          "pattern_id": "blind_chain_1",
+          "is_planted_mule": true,
+          "score": 92.5,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "NARROW_FUNNEL_CONCENTRATION",
+            "VELOCITY_SPIKE",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        },
+        {
+          "account_id": "MT-K-4400",
+          "display_name": "Vindhya Wholesale",
+          "bank_id": "KAVRI",
+          "account_type": "personal",
+          "pattern_id": "blind_chain_4",
+          "is_planted_mule": true,
+          "score": 91.71,
+          "independent_families": 5,
+          "predicted_positive": true,
+          "reason_codes": [
+            "RAPID_PASS_THROUGH",
+            "MULTI_HOP_CHAIN",
+            "NARROW_FUNNEL_CONCENTRATION",
+            "NEW_ACCOUNT_HIGH_VELOCITY",
+            "CROSS_BANK_RELAY"
+          ],
+          "classification": "TP",
+          "note": "Detected coordinated mule account with evidence-backed signals."
+        }
+      ],
+      "multi_seed_summary": [
+        {
+          "dataset_id": "eval_dev",
+          "seed": 101,
+          "split": "dev",
+          "local_op_recall": 0.381,
+          "shared_op_precision": 0.9459,
+          "shared_op_recall": 0.8333,
+          "shared_op_f1": 0.886,
+          "shared_55_f1": 0.7912,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 21
+        },
+        {
+          "dataset_id": "eval_heldout",
+          "seed": 2026,
+          "split": "heldout",
+          "local_op_recall": 0.3913,
+          "shared_op_precision": 1.0,
+          "shared_op_recall": 0.8261,
+          "shared_op_f1": 0.9048,
+          "shared_55_f1": 0.8571,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 24
+        },
+        {
+          "dataset_id": "eval_heldout_b",
+          "seed": 777,
+          "split": "heldout",
+          "local_op_recall": 0.3488,
+          "shared_op_precision": 0.9231,
+          "shared_op_recall": 0.8372,
+          "shared_op_f1": 0.8781,
+          "shared_55_f1": 0.8132,
+          "merchant_fp_shared_op": 0,
+          "merchant_total": 23
+        },
+        {
+          "dataset_id": "challenge_blind",
+          "seed": 314159,
+          "split": "blind_challenge",
+          "local_op_recall": 0.56,
+          "shared_op_precision": 0.7812,
+          "shared_op_recall": 1.0,
+          "shared_op_f1": 0.8772,
+          "shared_55_f1": 0.7042,
+          "merchant_fp_shared_op": 1,
+          "merchant_total": 25
+        }
+      ],
+      "pooled_summary": {
+        "cohorts": "eval_heldout + eval_heldout_b + challenge_blind (excludes eval_dev)",
+        "tp": 99,
+        "fp": 10,
+        "tn": 686,
+        "fn": 15,
+        "precision": 0.9083,
+        "recall": 0.8684,
+        "f1": 0.8879,
+        "merchant_fp": 1,
+        "merchant_total": 72
+      },
+      "detection_timeline_summary": {
+        "dataset_id": "challenge_blind",
+        "seed": 314159,
+        "sampling_interval_hours": 12.0,
+        "policy_version": "v2.0",
+        "operational_threshold": 65.0,
+        "total_planted_mules": 25,
+        "both_detected": 15,
+        "shared_only": 10,
+        "local_only": 0,
+        "neither_detected": 0,
+        "median_lead_time_minutes": 0.0,
+        "p90_lead_time_minutes": 2880.0,
+        "median_home_delay_minutes": 2400.0,
+        "median_shared_delay_minutes": 1080.0,
+        "min_lead_time_minutes": 0.0,
+        "negative_or_zero_lead_count": 8,
+        "sample_cases": [
+          {
+            "account_id": "MT-A-1997",
+            "pattern_id": "blind_chain_1",
+            "home_first_alert_at": "2026-12-14T00:00:00Z",
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-4449",
+            "pattern_id": "blind_merchant_mule_2",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-12T12:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-8075",
+            "pattern_id": "blind_chain_4",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-A-8235",
+            "pattern_id": "blind_chain_2",
+            "home_first_alert_at": "2026-12-14T00:00:00Z",
+            "shared_first_alert_at": "2026-12-13T00:00:00Z",
+            "lead_time_minutes": 1440.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-9548",
+            "pattern_id": "blind_merchant_mule_3",
+            "home_first_alert_at": "2026-12-14T12:00:00Z",
+            "shared_first_alert_at": "2026-12-13T00:00:00Z",
+            "lead_time_minutes": 2160.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-A-9564",
+            "pattern_id": "blind_chain_3",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-I-3489",
+            "pattern_id": "blind_chain_1",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-I-7279",
+            "pattern_id": "blind_chain_3",
+            "home_first_alert_at": "2026-12-14T00:00:00Z",
+            "shared_first_alert_at": "2026-12-13T12:00:00Z",
+            "lead_time_minutes": 720.0,
+            "outcome": "both_detected"
+          },
+          {
+            "account_id": "MT-I-7709",
+            "pattern_id": "blind_chain_4",
+            "home_first_alert_at": null,
+            "shared_first_alert_at": "2026-12-14T00:00:00Z",
+            "lead_time_minutes": null,
+            "outcome": "shared_only"
+          },
+          {
+            "account_id": "MT-I-9445",
+            "pattern_id": "blind_merchant_mule_1",
+            "home_first_alert_at": "2026-12-12T12:00:00Z",
+            "shared_first_alert_at": "2026-12-12T12:00:00Z",
+            "lead_time_minutes": 0.0,
+            "outcome": "both_detected"
+          }
+        ],
+        "compute_ms": 1425.02
+      },
+      "merchant_ablation": {
+        "dataset_id": "challenge_blind",
+        "seed": 314159,
+        "policy_version": "v2.0",
+        "threshold": 65.0,
+        "enabled_precision": 0.7812,
+        "enabled_recall": 1.0,
+        "enabled_f1": 0.8772,
+        "enabled_merchant_fp": 1,
+        "merchant_total": 25,
+        "enabled_alerts": 32,
+        "disabled_precision": 0.7576,
+        "disabled_recall": 1.0,
+        "disabled_f1": 0.8621,
+        "disabled_merchant_fp": 1,
+        "disabled_alerts": 33,
+        "delta_merchant_fp": 0,
+        "delta_f1": -0.0151
+      },
+      "benchmark": null,
+      "disclaimer": "All metrics are measured on reproducible synthetic datasets. Score-threshold mode and operational alert mode (including the >=2 independent-family gate) are reported separately. Thresholds are frozen from eval_dev prior to held-out and blind challenge evaluation."
     }
   }
 }

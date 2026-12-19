@@ -7,11 +7,10 @@ from typing import Optional
 
 from .graph import SnapshotGraph, TxRecord, parse_iso_utc
 
-# Time window constants (seconds)
-RAPID_WINDOW_SEC = 4 * 3600       # 4 hours — strong rapid pass-through
-PASS_THROUGH_WINDOW_SEC = 24 * 3600  # 24 hours — eligible pass-through window
-BURST_WINDOW_SEC = 6 * 3600       # 6 hours — velocity burst window
-CHAIN_GAP_SEC = 24 * 3600         # 24 hours — max per-hop gap in multi-hop chain/cycle
+RAPID_WINDOW_SEC = 4 * 3600
+PASS_THROUGH_WINDOW_SEC = 24 * 3600
+BURST_WINDOW_SEC = 6 * 3600
+CHAIN_GAP_SEC = 24 * 3600
 
 
 @dataclass
@@ -33,7 +32,6 @@ class AccountFeatures:
     distinct_banks_touched: int = 0
     active_days: int = 0
 
-    # Pass-through signals
     pass_through_ratio: float = 0.0
     rapid_relay_count: int = 0
     rapid_matched_paise: int = 0
@@ -41,7 +39,6 @@ class AccountFeatures:
     pass_through_tx_ids: list[str] = field(default_factory=list)
     pass_through_peers: set[str] = field(default_factory=set)
 
-    # Burst / concentration signals
     max_in_burst_6h: int = 0
     max_out_burst_6h: int = 0
     max_total_burst_6h: int = 0
@@ -51,7 +48,6 @@ class AccountFeatures:
     fan_peers: set[str] = field(default_factory=set)
     velocity_tx_ids: list[str] = field(default_factory=list)
 
-    # Network structure signals
     chain_depth_forward: int = 0
     chain_depth_backward: int = 0
     chain_banks: set[str] = field(default_factory=set)
@@ -63,7 +59,6 @@ class AccountFeatures:
     cycle_tx_ids: list[str] = field(default_factory=list)
     cycle_peers: set[str] = field(default_factory=set)
 
-    # Outbound timing regularity (for merchant context)
     out_to_active_days_ratio: float = 0.0
     out_to_in_count_ratio: float = 0.0
     evening_settlement_ratio: float = 0.0
@@ -71,14 +66,13 @@ class AccountFeatures:
     suspicious_cross_bank_banks: set[str] = field(default_factory=set)
     suspicious_cross_bank_peers: set[str] = field(default_factory=set)
 
-    # Local-only raw features for baseline & ML experiment
     total_volume_paise: int = 0
     total_tx_count: int = 0
     neighbor_pass_through_avg: float = 0.0
     shared_suspicious_peers: int = 0
 
     def to_ml_vector(self) -> list[float]:
-        """Feature vector for optional Isolation Forest anomaly model (no ground-truth labels)."""
+        """Feature vector for optional unsupervised Isolation Forest (zero ground-truth labels)."""
         return [
             float(self.in_count),
             float(self.out_count),
@@ -123,12 +117,10 @@ def _compute_pass_through(
     in_recs: list[TxRecord],
     out_recs: list[TxRecord],
 ) -> tuple[float, int, int, Optional[float], list[str], set[str]]:
-    """Chronological FIFO running-balance attribution for pass-through ratio and dwell times."""
     if not in_recs or not out_recs:
         return 0.0, 0, 0, None, [], set()
 
     total_in = sum(r.tx.amount_paise for r in in_recs)
-    # FIFO queue of [ts_sec, remaining_amount_paise, tx_id, sender_id]
     queue: deque[list] = deque()
     in_idx = 0
     matched_total = 0
@@ -140,13 +132,10 @@ def _compute_pass_through(
 
     for out_r in out_recs:
         out_t = out_r.ts_sec
-        # Push inbound events occurring before or at this outbound event
         while in_idx < len(in_recs) and in_recs[in_idx].ts_sec <= out_t:
             ir = in_recs[in_idx]
             queue.append([ir.ts_sec, ir.tx.amount_paise, ir.tx.transaction_id, ir.tx.sender_id])
             in_idx += 1
-
-        # Drop expired inbound funds outside 24h pass-through window
         while queue and (out_t - queue[0][0]) > PASS_THROUGH_WINDOW_SEC:
             queue.popleft()
 
@@ -182,27 +171,23 @@ def _compute_pass_through(
 
     ratio = min(matched_total / max(total_in, 1), 1.0)
     med_dwell = float(median(dwell_mins)) if dwell_mins else None
-    # Deduplicate preserving order
     dedup_txs = list(dict.fromkeys(ev_txs))
     return ratio, rapid_count, rapid_matched, med_dwell, dedup_txs, ev_peers
 
 
 def _detect_chronological_cycles(snap: SnapshotGraph) -> dict[str, tuple[int, set[str], list[str], set[str]]]:
-    """Bounded 3-to-4-node strictly chronological cycle detection on aggregated DiGraph.
-    Skips tiny micro-payment edges (< ₹5,000) to avoid noise and stay blazing fast."""
     g = snap.agg_graph
     results: dict[str, tuple[int, set[str], list[str], set[str]]] = {}
 
-    # Filter candidate high-value relay edges
     adj: dict[str, list[tuple[str, int, int, str]]] = {}
-    for u, v, data in g.edges(data=True):
-        if data["amount_paise"] >= 500000:  # >= ₹5,000
+    for u, v, data in sorted(g.edges(data=True), key=lambda e: (e[0], e[1])):
+        if data["amount_paise"] >= 500000:
             adj.setdefault(u, []).append((v, data["first_ts_sec"], data["last_ts_sec"], data["tx_ids"][0]))
 
     def record_cycle(nodes: list[str], tx_ids: list[str]) -> None:
         banks = {snap.all_accounts[n].bank_id for n in nodes if n in snap.all_accounts}
         c_len = len(nodes)
-        for n in nodes:
+        for n in sorted(nodes):
             prev = results.get(n)
             if prev is None:
                 results[n] = (c_len, set(banks), list(dict.fromkeys(tx_ids))[:12], set(nodes) - {n})
@@ -215,7 +200,6 @@ def _detect_chronological_cycles(snap: SnapshotGraph) -> dict[str, tuple[int, se
                 prev_peers.update(set(nodes) - {n})
                 results[n] = (min(prev_len, c_len), prev_banks, prev_txs, prev_peers)
 
-    # Check 3-cycles and 4-cycles starting from each candidate node (bounded per-node edges)
     for start in sorted(adj.keys()):
         if len(adj[start]) > 14:
             continue
@@ -248,22 +232,18 @@ def _compute_chain_depths(
     median_dwell: dict[str, Optional[float]],
     candidate_ids: set[str],
 ) -> dict[str, tuple[int, int, set[str], list[str], set[str]]]:
-    """Bounded chronological multi-hop chain depth (>= ₹10,000 relay edges) among active accounts."""
     g = snap.agg_graph
     fwd_adj: dict[str, list[tuple[str, int, int, str, int]]] = {}
     rev_adj: dict[str, list[tuple[str, int, int, str, int]]] = {}
 
-    for u, v, data in g.edges(data=True):
+    for u, v, data in sorted(g.edges(data=True), key=lambda e: (e[0], e[1])):
         if data["amount_paise"] >= 1000000:
-            # Ignore pure retail settlement hubs for mule-chain depth unless cycle exists
             u_type = snap.all_accounts[u].account_type if u in snap.all_accounts else "personal"
             v_type = snap.all_accounts[v].account_type if v in snap.all_accounts else "personal"
             if u_type == "settlement_hub" or v_type == "settlement_hub":
                 continue
-            item_f = (v, data["first_ts_sec"], data["last_ts_sec"], data["tx_ids"][-1], data["amount_paise"])
-            item_r = (u, data["first_ts_sec"], data["last_ts_sec"], data["tx_ids"][-1], data["amount_paise"])
-            fwd_adj.setdefault(u, []).append(item_f)
-            rev_adj.setdefault(v, []).append(item_r)
+            fwd_adj.setdefault(u, []).append((v, data["first_ts_sec"], data["last_ts_sec"], data["tx_ids"][-1], data["amount_paise"]))
+            rev_adj.setdefault(v, []).append((u, data["first_ts_sec"], data["last_ts_sec"], data["tx_ids"][-1], data["amount_paise"]))
 
     def _is_relay_node(nid: str) -> bool:
         pt = pass_through_ratio.get(nid, 0.0)
@@ -286,7 +266,7 @@ def _compute_chain_depths(
             nbs = adj_map.get(curr, [])
             if len(nbs) > 12:
                 continue
-            for nxt, e_min, e_max, tx_id, amt in nbs:
+            for nxt, e_min, e_max, tx_id, _amt in nbs:
                 if nxt in visited:
                     continue
                 if t_min != -1:
@@ -296,7 +276,6 @@ def _compute_chain_depths(
                     else:
                         if e_min > t_max or (t_min - e_max) > CHAIN_GAP_SEC:
                             continue
-                # Extending a chain requires an intermediate node to behave like a real rapid relay
                 if d >= 1 and not _is_relay_node(curr):
                     continue
                 if d == 0 and not (_is_relay_node(start) or _is_relay_node(nxt)):
@@ -314,7 +293,7 @@ def _compute_chain_depths(
         return max_d, banks, ev_txs, peers
 
     out: dict[str, tuple[int, int, set[str], list[str], set[str]]] = {}
-    for aid in candidate_ids:
+    for aid in sorted(candidate_ids):
         fd, fb, ft, fp = bfs_depth(aid, fwd_adj, forward=True)
         bd, bb, bt, bp = bfs_depth(aid, rev_adj, forward=False)
         out[aid] = (fd, bd, fb | bb, list(dict.fromkeys(ft + bt))[:14], fp | bp)
@@ -322,14 +301,13 @@ def _compute_chain_depths(
 
 
 def extract_features(snap: SnapshotGraph) -> dict[str, AccountFeatures]:
-    """Extract behavioral, temporal, cross-bank, and graph-structure features
-    strictly from the observable SnapshotGraph (zero ground-truth access)."""
+    """Deterministically extract observable features sorted canonically by account_id."""
     features: dict[str, AccountFeatures] = {}
     pt_ratio_map: dict[str, float] = {}
     med_dwell_map: dict[str, Optional[float]] = {}
     candidate_ids: set[str] = set()
 
-    for aid in snap.visible_account_ids:
+    for aid in sorted(snap.visible_account_ids):
         acc = snap.all_accounts.get(aid)
         if not acc:
             continue
@@ -358,7 +336,7 @@ def extract_features(snap: SnapshotGraph) -> dict[str, AccountFeatures]:
         top_sender_share = max(sender_amt.values()) / max(in_amt, 1) if sender_amt else 0.0
         top_receiver_share = max(recv_amt.values()) / max(out_amt, 1) if recv_amt else 0.0
 
-        all_recs = sorted(in_recs + out_recs, key=lambda r: r.ts_sec)
+        all_recs = sorted(in_recs + out_recs, key=lambda r: (r.ts_sec, r.tx.transaction_id))
         cross_recs = [r for r in all_recs if r.is_cross_bank]
         banks_touched = {acc.bank_id}
         for r in all_recs:
@@ -377,14 +355,12 @@ def extract_features(snap: SnapshotGraph) -> dict[str, AccountFeatures]:
         avg_per_6h = len(all_recs) / max(active_days * 4.0, 1.0)
         burst_ratio = tot_burst / max(avg_per_6h, 0.5)
 
-        # Evening settlement cadence (UTC 17:00-20:59 corresponds to 22:30-02:29 IST; matches batch settlement)
         evening_out = sum(1 for r in out_recs if 17 <= ((r.ts_sec % 86400) // 3600) <= 21)
         evening_ratio = evening_out / max(out_count, 1) if out_count > 0 else 0.0
 
         fan_txs = list(dict.fromkeys(in_b_txs + out_b_txs))[:14]
         fan_peers = set(sender_counts.keys()) | set(recv_counts.keys())
 
-        # Cross-bank high-value links (>= ₹5,000)
         cb_hv = [r for r in cross_recs if r.tx.amount_paise >= 500000]
         cb_banks = {acc.bank_id}
         cb_peers: set[str] = set()
@@ -393,7 +369,7 @@ def extract_features(snap: SnapshotGraph) -> dict[str, AccountFeatures]:
             cb_banks.add(r.tx.receiver_bank)
             cb_peers.add(r.tx.receiver_id if r.tx.sender_id == aid else r.tx.sender_id)
 
-        f = AccountFeatures(
+        features[aid] = AccountFeatures(
             account_id=aid,
             bank_id=acc.bank_id,
             age_days=age_days,
@@ -433,24 +409,22 @@ def extract_features(snap: SnapshotGraph) -> dict[str, AccountFeatures]:
             total_volume_paise=in_amt + out_amt,
             total_tx_count=len(all_recs),
         )
-        features[aid] = f
-
         if pt_ratio >= 0.35 and (in_amt + out_amt) >= 1200000:
             candidate_ids.add(aid)
 
-    # Graph structure pass: chronological cycles & multi-hop chains
     cycles = _detect_chronological_cycles(snap)
-    for aid in cycles:
+    for aid in sorted(cycles.keys()):
         candidate_ids.add(aid)
 
-    # Also include terminal receivers of large rapid-relay inflows as candidates
-    for aid, f in features.items():
+    for aid in sorted(features.keys()):
+        f = features[aid]
         if f.in_amount_paise >= 1500000 and f.age_days <= 160 and f.unique_senders <= 4:
             candidate_ids.add(aid)
 
     chains = _compute_chain_depths(snap, pt_ratio_map, med_dwell_map, candidate_ids)
 
-    for aid, (c_len, c_banks, c_txs, c_peers) in cycles.items():
+    for aid in sorted(cycles.keys()):
+        c_len, c_banks, c_txs, c_peers = cycles[aid]
         if aid in features:
             f = features[aid]
             f.in_cycle = True
@@ -459,7 +433,8 @@ def extract_features(snap: SnapshotGraph) -> dict[str, AccountFeatures]:
             f.cycle_tx_ids = c_txs
             f.cycle_peers = c_peers
 
-    for aid, (fd, bd, ch_banks, ch_txs, ch_peers) in chains.items():
+    for aid in sorted(chains.keys()):
+        fd, bd, ch_banks, ch_txs, ch_peers = chains[aid]
         if aid in features:
             f = features[aid]
             f.chain_depth_forward = fd
@@ -468,15 +443,17 @@ def extract_features(snap: SnapshotGraph) -> dict[str, AccountFeatures]:
             f.chain_tx_ids = ch_txs
             f.chain_peers = ch_peers
 
-    # Neighborhood suspicion density (using purely observable pass-through behavior)
-    for aid, f in features.items():
-        nbs = set(snap.agg_graph.predecessors(aid)) | set(snap.agg_graph.successors(aid))
+    for aid in sorted(features.keys()):
+        f = features[aid]
+        nbs = sorted(set(snap.agg_graph.predecessors(aid)) | set(snap.agg_graph.successors(aid)))
         if nbs:
-            pt_vals = [pt_ratio_map.get(nb, 0.0) for nb in nbs]
-            f.neighbor_pass_through_avg = sum(pt_vals) / len(pt_vals)
+            f.neighbor_pass_through_avg = sum(pt_ratio_map.get(nb, 0.0) for nb in nbs) / len(nbs)
             f.shared_suspicious_peers = sum(
                 1 for nb in nbs
-                if nb in features and features[nb].pass_through_ratio >= 0.65 and features[nb].median_dwell_minutes is not None and features[nb].median_dwell_minutes <= 240
+                if nb in features
+                and features[nb].pass_through_ratio >= 0.65
+                and features[nb].median_dwell_minutes is not None
+                and features[nb].median_dwell_minutes <= 240
             )
 
     return features

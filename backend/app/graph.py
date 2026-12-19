@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -8,6 +9,7 @@ from typing import Optional
 import networkx as nx
 
 from .schemas import Account, Transaction
+from .validation import parse_scope
 
 
 def parse_iso_utc(ts: str) -> int:
@@ -16,6 +18,11 @@ def parse_iso_utc(ts: str) -> int:
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return int(dt.timestamp())
+
+
+def neutral_tie_key(account_id: str) -> str:
+    """Deterministic role-independent tie-breaker hash for fair neutral ranking."""
+    return hashlib.sha256(account_id.encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -29,6 +36,7 @@ class TxRecord:
 class SnapshotGraph:
     scenario_id: str
     scope: str
+    scope_banks: frozenset[str]
     at: str
     at_sec: int
     all_accounts: dict[str, Account]
@@ -49,15 +57,17 @@ def build_snapshot_graph(
     at: str,
     scope: str = "shared",
 ) -> SnapshotGraph:
-    """Build chronological MultiDiGraph and aggregated DiGraph under visibility scope.
+    """Build deterministic chronological MultiDiGraph and aggregated DiGraph.
 
-    scope == "shared": all transactions with timestamp <= at across all banks.
-    scope == "<BANK_ID>": transactions with timestamp <= at where sender or receiver
-        belongs to <BANK_ID> (exposing immediate external counterparties, hiding
-        external-to-external hops).
+    Visibility policy:
+      - 'shared': all transactions with timestamp <= at across all 4 banks.
+      - '<BANK>' or '<BANK1>,<BANK2>': union of transactions with timestamp <= at
+        where sender_bank OR receiver_bank is in the enabled bank set (exposing
+        immediate external counterparties, hiding external-to-external edges).
     """
     at_sec = parse_iso_utc(at)
-    norm_scope = scope.upper() if scope.lower() != "shared" else "shared"
+    canon_scope, bank_set = parse_scope(scope)
+    is_shared = canon_scope == "shared"
 
     multi_graph = nx.MultiDiGraph()
     agg_graph = nx.DiGraph()
@@ -67,22 +77,21 @@ def build_snapshot_graph(
     visible_ids: set[str] = set()
     external_ids: set[str] = set()
     hidden_count = 0
-
     edge_acc: dict[tuple[str, str], dict] = {}
 
     for tx in all_transactions:
         ts_sec = parse_iso_utc(tx.timestamp)
         if ts_sec > at_sec:
-            break  # all_transactions is pre-sorted chronologically
+            break  # transactions are canonically sorted chronologically
 
-        if norm_scope != "shared":
-            touches_bank = (tx.sender_bank == norm_scope) or (tx.receiver_bank == norm_scope)
-            if not touches_bank:
+        if not is_shared:
+            touches_enabled = (tx.sender_bank in bank_set) or (tx.receiver_bank in bank_set)
+            if not touches_enabled:
                 hidden_count += 1
                 continue
-            if tx.sender_bank != norm_scope:
+            if tx.sender_bank not in bank_set:
                 external_ids.add(tx.sender_id)
-            if tx.receiver_bank != norm_scope:
+            if tx.receiver_bank not in bank_set:
                 external_ids.add(tx.receiver_id)
 
         rec = TxRecord(tx=tx, ts_sec=ts_sec, is_cross_bank=(tx.sender_bank != tx.receiver_bank))
@@ -127,18 +136,19 @@ def build_snapshot_graph(
                 ea["last_timestamp"] = tx.timestamp
             ea["tx_ids"].append(tx.transaction_id)
 
-    for aid in visible_ids:
+    for aid in sorted(visible_ids):
         acc = accounts.get(aid)
         if acc:
             multi_graph.add_node(aid, bank_id=acc.bank_id, account_type=acc.account_type)
             agg_graph.add_node(aid, bank_id=acc.bank_id, account_type=acc.account_type)
 
-    for (u, v), attrs in edge_acc.items():
-        agg_graph.add_edge(u, v, **attrs)
+    for (u, v) in sorted(edge_acc.keys()):
+        agg_graph.add_edge(u, v, **edge_acc[(u, v)])
 
     return SnapshotGraph(
         scenario_id=scenario_id,
-        scope=norm_scope,
+        scope=canon_scope,
+        scope_banks=bank_set,
         at=at,
         at_sec=at_sec,
         all_accounts=accounts,
@@ -157,77 +167,109 @@ def extract_focused_neighborhood(
     snap: SnapshotGraph,
     scores: dict[str, float],
     focus_id: Optional[str] = None,
-    max_nodes: int = 65,
+    max_nodes: int = 40,
     max_hops: int = 3,
     min_score_filter: float = 0.0,
     bank_filter: Optional[str] = None,
-) -> tuple[set[str], dict[str, int], bool]:
-    """Extract a bounded, legible neighborhood (30–80 nodes) around a focus account
-    or around top-priority incident accounts. Returns (selected_ids, hop_distances, truncated)."""
+    include_focus_context: bool = True,
+) -> tuple[set[str], set[str], dict[str, int], bool]:
+    """Extract a deterministic, filter-consistent bounded neighborhood.
+
+    Fixes V1 focus-filter bypass: BOTH `bank_filter` and `min_score_filter` apply
+    consistently in focused AND overview modes. When `focus_id` is set and does
+    not match the active filters, it is excluded unless `include_focus_context` is
+    True, in which case it is explicitly returned inside `context_only_ids` so the
+    UI styles it distinctly and excludes it from `matched_node_count`.
+
+    Returns: (selected_ids, context_only_ids, hop_distances, truncated)
+    """
     g = snap.agg_graph
     if len(g) == 0:
-        return set(), {}, False
+        return set(), set(), {}, False
 
-    hop_dist: dict[str, int] = {}
-    selected: set[str] = set()
+    eff_bank = bank_filter.upper() if (bank_filter and bank_filter.upper() != "ALL") else None
 
     def matches_filter(aid: str) -> bool:
         if scores.get(aid, 0.0) < min_score_filter:
             return False
-        if bank_filter and bank_filter.upper() != "ALL":
+        if eff_bank is not None:
             acc = snap.all_accounts.get(aid)
-            if acc and acc.bank_id != bank_filter.upper():
+            if not acc or acc.bank_id != eff_bank:
                 return False
         return True
 
+    def neighbor_sort_key(curr: str, nb: str) -> tuple[float, int, str]:
+        ed = g.get_edge_data(curr, nb) or g.get_edge_data(nb, curr) or {}
+        return (scores.get(nb, 0.0), int(ed.get("amount_paise", 0)), neutral_tie_key(nb))
+
+    hop_dist: dict[str, int] = {}
+    selected: set[str] = set()
+    context_only: set[str] = set()
+
     if focus_id and focus_id in g:
+        # Traverse bounded BFS neighborhood first, strictly keeping matching nodes.
+        # Non-matching nodes can still be traversed as hops ONLY if connecting within max_hops.
+        matched_in_nbhd: list[tuple[int, str]] = []
         q: deque[tuple[str, int]] = deque([(focus_id, 0)])
-        hop_dist[focus_id] = 0
-        selected.add(focus_id)
-        while q and len(selected) < max_nodes:
+        seen: dict[str, int] = {focus_id: 0}
+        while q:
             curr, d = q.popleft()
+            if matches_filter(curr):
+                matched_in_nbhd.append((d, curr))
             if d >= max_hops:
                 continue
-            neighbors = list(set(g.predecessors(curr)) | set(g.successors(curr)))
-            # Prioritize higher-risk and higher-amount connected neighbors
-            neighbors.sort(
-                key=lambda n: (
-                    scores.get(n, 0.0),
-                    (g.get_edge_data(curr, n) or g.get_edge_data(n, curr) or {}).get("amount_paise", 0),
-                ),
-                reverse=True,
-            )
-            for nb in neighbors:
-                if nb in selected:
-                    continue
-                if len(selected) >= max_nodes:
-                    break
-                selected.add(nb)
-                hop_dist[nb] = d + 1
-                q.append((nb, d + 1))
+            nbs = sorted(set(g.predecessors(curr)) | set(g.successors(curr)), key=lambda n: neighbor_sort_key(curr, n), reverse=True)
+            for nb in nbs:
+                if nb not in seen:
+                    seen[nb] = d + 1
+                    q.append((nb, d + 1))
+
+        # Rank matched nodes deterministically: closest hop first, then highest risk, then neutral hash
+        matched_in_nbhd.sort(key=lambda item: (item[0], -scores.get(item[1], 0.0), neutral_tie_key(item[1])))
+
+        if not matched_in_nbhd:
+            # Accurate empty result when no neighbor satisfies strict filter
+            if include_focus_context and eff_bank is None and min_score_filter <= 0.0:
+                selected.add(focus_id)
+                hop_dist[focus_id] = 0
+                context_only.add(focus_id)
+            return selected, context_only, hop_dist, len(selected) < len(g.nodes)
+
+        # Reserve 1 slot for focus context anchor if focus itself failed filters
+        focus_matches = matches_filter(focus_id)
+        budget = max_nodes if (focus_matches or not include_focus_context) else max(1, max_nodes - 1)
+        for d, aid in matched_in_nbhd[:budget]:
+            selected.add(aid)
+            hop_dist[aid] = d
+
+        if not focus_matches and include_focus_context:
+            selected.add(focus_id)
+            hop_dist[focus_id] = 0
+            context_only.add(focus_id)
     else:
-        # Seed with top risk accounts that satisfy filters, then expand 1–2 hops for context
         ranked = sorted(
             [aid for aid in g.nodes if matches_filter(aid)],
-            key=lambda a: scores.get(a, 0.0),
-            reverse=True,
+            key=lambda a: (-scores.get(a, 0.0), neutral_tie_key(a)),
         )
-        seeds = [a for a in ranked if scores.get(a, 0.0) >= 35.0][:18]
+        if not ranked:
+            return set(), set(), {}, len(g.nodes) > 0
+
+        seeds = [a for a in ranked if scores.get(a, 0.0) >= 35.0][: min(14, max_nodes)]
         if not seeds:
-            seeds = ranked[:15]
+            seeds = ranked[: min(14, max_nodes)]
         for s in seeds:
-            if len(selected) >= max_nodes:
-                break
             selected.add(s)
             hop_dist[s] = 0
-        # Expand 1 hop around seeds to reveal full chains/clusters & merchant buyers
-        frontier = list(seeds)
-        for curr in frontier:
+
+        for curr in seeds:
             if len(selected) >= max_nodes:
                 break
-            neighbors = list(set(g.predecessors(curr)) | set(g.successors(curr)))
-            neighbors.sort(key=lambda n: scores.get(n, 0.0), reverse=True)
-            for nb in neighbors[:8]:
+            nbs = sorted(
+                [nb for nb in (set(g.predecessors(curr)) | set(g.successors(curr))) if matches_filter(nb)],
+                key=lambda n: neighbor_sort_key(curr, n),
+                reverse=True,
+            )
+            for nb in nbs[:6]:
                 if len(selected) >= max_nodes:
                     break
                 if nb not in selected:
@@ -235,4 +277,4 @@ def extract_focused_neighborhood(
                     hop_dist[nb] = 1
 
     truncated = len(selected) < len(g.nodes)
-    return selected, hop_dist, truncated
+    return selected, context_only, hop_dist, truncated

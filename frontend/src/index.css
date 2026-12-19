@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #070b14;
+    color: #e2e8f0;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a101d;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #233350;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #334a73;
+  }
+}
+
+.panel-card {
+  background: linear-gradient(180deg, rgba(16, 25, 44, 0.96) 0%, rgba(12, 19, 34, 0.98) 100%);
+  border: 1px solid #1f2d47;
+  border-radius: 0.75rem;
+}
+
+.glass-toolbar {
+  background: rgba(11, 18, 32, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #1f2d47;
+}
+
+.mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom range slider for timeline replay */
+input[type="range"].timeline-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  background: #1f2d47;
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].timeline-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #070b14;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+  cursor: pointer;
+}
+
+input[type="range"].timeline-slider::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #38bdf8;
+  border: 2px solid #070b14;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25);
+  cursor: pointer;
+}

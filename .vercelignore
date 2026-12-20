@@ -1,0 +1,16 @@
+.git
+.vercel
+.pytest_cache
+.hypothesis
+**/__pycache__
+**/*.pyc
+frontend/node_modules
+frontend/dist
+backend/tests
+docs
+scripts
+data/*.db
+data/*.json
+*.pptx
+*.md
+debug.log

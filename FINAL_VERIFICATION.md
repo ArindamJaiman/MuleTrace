@@ -4,6 +4,8 @@
 
 Submission repository — [ArindamJaiman/MuleTrace](https://github.com/ArindamJaiman/MuleTrace).
 
+Public live demo — [https://muletrace-five.vercel.app](https://muletrace-five.vercel.app) (Vercel Hobby, active plan verified).
+
 ## Final acceptance checks
 
 | Check | Result |
@@ -12,6 +14,9 @@ Submission repository — [ArindamJaiman/MuleTrace](https://github.com/ArindamJa
 | Fresh SQLite initialization | Six scenarios seeded; temporary database can be removed with no open-connection lock |
 | TypeScript and Vite production build | **Pass**; initial JavaScript chunk approximately 597 kB, with a nonblocking bundle-size warning |
 | Browser production-server verification | **13 checks passed, zero application console errors**; includes narrow viewport and independent sessions |
+| Vercel public deployment | **Ready**; public HTML and API returned HTTP 200. The production alias requires no sign-in. |
+| Live Vercel browser and HTTP verification | **13 browser checks passed, zero application console errors; 9 API check groups passed.** All four innovations and pooled evaluation results reproduced. |
+| Additional deployed interactions | Transaction replay and pause, graph filtering, legitimate-merchant and flash-sale comparison verified directly in the browser. |
 | Reproducible evaluation | Two fresh hash-seed processes matched aggregate outcomes; independent per-account scores, risk levels, reasons, evidence and Isolation Forest scores also matched |
 | PPT | Exactly seven mandatory titles in official order, Team Caffeine and Arindam Jaiman included, all seven slides rendered in Microsoft PowerPoint and visually inspected |
 | Docker | Build/run unverified because Docker Desktop Linux engine was unavailable; native production-style application verified |
@@ -54,4 +59,4 @@ Local run after installing dependencies and building the frontend:
 uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Open http://localhost:8000. The public repository is the mandatory source-code submission; a live hosted deployment is optional and was not published. The official submission form opens at 10:00 AM IST and closes at 11:00 AM IST. Submit the repository URL, seven-slide PPT, and basic project/team information directly in the official form when available.
+Open http://localhost:8000 for a local fallback. For submission use the public Vercel production URL above and the GitHub repository. The free-tier function uses instance-local SQLite temporary storage; analysis remains reproducible and demo session notes and choices may reset when an instance recycles. The official submission form opens at 10:00 AM IST and closes at 11:00 AM IST. Submit the repository URL, deployed link, seven-slide PPT, and basic project/team information directly in the official form.

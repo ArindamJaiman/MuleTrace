@@ -4,6 +4,8 @@
 
 **Team Caffeine · Arindam Jaiman**
 
+**Live demo:** [muletrace-five.vercel.app](https://muletrace-five.vercel.app) — verified public Vercel Hobby deployment.
+
 Follow suspicious money flows across fictional banks, quantify exactly what cross-bank visibility reveals, explain every risk point with transaction evidence, and distinguish coordinated mule rings from everyday commerce.
 
 > **Disclaimer:** Every bank, account, transaction, and evaluation metric in MuleTrace is generated from reproducible **synthetic fictional data**. Risk scores prioritize human review; flow attribution uses a clearly labeled heuristic running-balance estimate; packet SHA-256 digests demonstrate canonical checksum integrity only (not encryption, signatures, or production authorization).
@@ -60,6 +62,8 @@ python -m pytest backend/tests/test_engine.py -v   # 15 backend regression & nov
 python scripts/run_evaluation.py                    # Two-process determinism + 4-cohort eval + 10K benchmark
 python scripts/capture_screenshots.py               # 13 Playwright E2E checks + 9 fresh PNGs (0 console errors)
 python scripts/build_ppt.py                         # Regenerates the mandatory seven-slide MuleTrace_FIN06.pptx
+python scripts/verify_deployment.py https://muletrace-five.vercel.app
+python scripts/capture_screenshots.py --url https://muletrace-five.vercel.app --output-dir deployed-screenshots
 ```
 
 ## Deliverables
@@ -71,6 +75,12 @@ python scripts/build_ppt.py                         # Regenerates the mandatory 
 - **Final submission verification:** [`FINAL_VERIFICATION.md`](FINAL_VERIFICATION.md)
 - **Handoff guide:** [`HANDOFF.md`](HANDOFF.md)
 - **Container packaging:** [`Dockerfile`](Dockerfile)
+
+## Vercel deployment
+
+The React build is served as static assets and all `/api/*` requests reach the existing FastAPI application through a Python Vercel Function. The seeded graph, explainable scoring, Isolation Forest experiment, and evaluation execute on the backend. `vercel.json` and the root runtime `requirements.txt` configure the deployment; Vercel builds with Python 3.12.
+
+The public URL passed all 13 Playwright checks and nine live API check groups. Under Vercel's Hobby runtime the synthetic SQLite store uses instance-local temporary storage, so analyst notes and challenge choices can reset after instance recycling or routing to a different instance. The seeded dataset and scoring are deterministic and don't depend on those notes. A production integration would require shared durable storage.
 
 ## Primary References
 

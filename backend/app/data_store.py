@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import os
 import sqlite3
+import tempfile
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,7 +12,11 @@ from typing import Iterator, Optional
 from .schemas import Account, ReviewStatus, ScenarioMeta, Transaction
 from .simulator import BANKS, SCHEMA_VERSION, GeneratedScenario, GroundTruthEntry, build_all_scenarios
 
-DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "muletrace.db"
+if os.environ.get("VERCEL"):
+    # Vercel deployments have a read-only bundle and a writable, instance-local temp directory.
+    DEFAULT_DB_PATH = Path(tempfile.gettempdir()) / f"muletrace-{SCHEMA_VERSION}.db"
+else:
+    DEFAULT_DB_PATH = Path(__file__).resolve().parents[2] / "data" / "muletrace.db"
 
 
 class DataStore:

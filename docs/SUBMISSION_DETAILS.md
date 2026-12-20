@@ -25,7 +25,7 @@
 | Reproducible Evaluation Harness | `scripts/run_evaluation.py` + `data/eval_results.json` | Verified |
 | Containerized Packaging | `Dockerfile` (single FastAPI + Vite image) | Ready |
 | GitHub Repository URL | [ArindamJaiman/MuleTrace](https://github.com/ArindamJaiman/MuleTrace) | Public repository |
-| Deployed Demo URL (optional) | `[INSERT DEPLOYED URL OR "Local Docker / uvicorn"]` | Local fallback verified |
+| Deployed Demo URL (optional) | [https://muletrace-five.vercel.app](https://muletrace-five.vercel.app) | Public Vercel Hobby deployment; browser and API verification passed |
 
 ## Team & Contribution Fields
 

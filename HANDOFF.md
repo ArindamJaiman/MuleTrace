@@ -11,6 +11,7 @@
 - **13/13 Playwright E2E checks** (`python scripts/capture_screenshots.py`) — **PASS** (**0 console errors**, 9 fresh `1440×900` PNGs, including scope concealment and packet download)
 - **Seven-slide editable PPT** (`MuleTrace_FIN06.pptx`) — **GENERATED** (exact official sequence, four innovations integrated, V2 metrics and live screenshots)
 - **Historical V1 eval preserved:** `data/eval_results_v1_historical.json`
+- **Public Vercel Hobby app:** [https://muletrace-five.vercel.app](https://muletrace-five.vercel.app) — 13 live browser checks and 9 live API groups passed independently.
 
 ## Key V2 Commands
 ```bash
@@ -24,6 +25,6 @@ python scripts/build_ppt.py                              # Rebuild MuleTrace_FIN
 ## Remaining User-Owned Actions
 1. Team details are confirmed and included in the final deck and submission sheet — Team Caffeine, Arindam Jaiman.
 2. Repository destination is public: [ArindamJaiman/MuleTrace](https://github.com/ArindamJaiman/MuleTrace).
-3. Optional Docker deployment remains available once the Docker Desktop engine is running. The local production-style browser demo has been verified.
+3. Use the verified public Vercel app for the submission's deployment link. Local production mode remains available as fallback. Vercel instance-local SQLite may reset demo session state on recycling.
 4. Optionally record a three-minute backup demo following `docs/DEMO_RUNBOOK.md`.
 5. Submit the official HACKDAY 2.0 form before **11:00 AM IST, Dec 20, 2026**.

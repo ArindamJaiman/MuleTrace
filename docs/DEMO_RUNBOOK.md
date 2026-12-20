@@ -1,7 +1,10 @@
 # MuleTrace V2 — Three-Minute Judge Demonstration Runbook
 
 **Challenge:** HACKDAY 2.0 · FinTech for Social Good · **FIN06** (Cross-Bank Mule Network Detection — Graph Demo)  
-**Start Command:** `uvicorn backend.app.main:app --host 0.0.0.0 --port 8000` → `http://localhost:8000`  
+**Live demo:** [https://muletrace-five.vercel.app](https://muletrace-five.vercel.app)
+
+**Local fallback:** `uvicorn backend.app.main:app --host 0.0.0.0 --port 8000` → `http://localhost:8000`
+
 **Demo Scenario:** `demo_main` (seed `42`, opaque IDs, starts in **`INDUS` Bank-Only View**)
 
 ---

@@ -18,7 +18,8 @@ Public live demo — [https://muletrace-five.vercel.app](https://muletrace-five.
 | Live Vercel browser and HTTP verification | **13 browser checks passed, zero application console errors; 9 API check groups passed.** All four innovations and pooled evaluation results reproduced. |
 | Additional deployed interactions | Transaction replay and pause, graph filtering, legitimate-merchant and flash-sale comparison verified directly in the browser. |
 | Reproducible evaluation | Two fresh hash-seed processes matched aggregate outcomes; independent per-account scores, risk levels, reasons, evidence and Isolation Forest scores also matched |
-| PPT | Exactly seven mandatory titles in official order, Team Caffeine and Arindam Jaiman included, all seven slides rendered in Microsoft PowerPoint and visually inspected |
+| PPT | Introductory cover plus all seven mandatory titles in official order, Team Caffeine and Arindam Jaiman included; all eight slides rendered in Microsoft PowerPoint and visually inspected |
+| Verification screenshots | Nine current application screenshots captured directly from the public production deployment and retained in `docs/screenshots/` |
 | Docker | Build/run unverified because Docker Desktop Linux engine was unavailable; native production-style application verified |
 
 ## Four verified innovations
@@ -47,7 +48,7 @@ Pooled confusion matrix: TP 99, FP 10, TN 686, FN 15. The final evaluation bench
 
 ## Submission package
 
-- [Mandatory PowerPoint](MuleTrace_FIN06.pptx) — exactly seven slides.
+- [PowerPoint](MuleTrace_FIN06.pptx) — requested introductory cover and seven mandatory topic slides.
 - [Project README](README.md) — setup, architecture, screenshots and reproducibility.
 - [Demo runbook](docs/DEMO_RUNBOOK.md) — suggested three-minute live demonstration.
 - [Submission form copy](docs/SUBMISSION_DETAILS.md) — team and project fields to enter directly; no separate attachment required.
@@ -59,4 +60,4 @@ Local run after installing dependencies and building the frontend:
 uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 ```
 
-Open http://localhost:8000 for a local fallback. For submission use the public Vercel production URL above and the GitHub repository. The free-tier function uses instance-local SQLite temporary storage; analysis remains reproducible and demo session notes and choices may reset when an instance recycles. The official submission form opens at 10:00 AM IST and closes at 11:00 AM IST. Submit the repository URL, deployed link, seven-slide PPT, and basic project/team information directly in the official form.
+Open http://localhost:8000 for a local fallback. For submission use the public Vercel production URL above and the GitHub repository. The free-tier function uses instance-local SQLite temporary storage; analysis remains reproducible and demo session notes and choices may reset when an instance recycles. The official submission form opens at 10:00 AM IST and closes at 11:00 AM IST. Submit the repository URL, deployed link, presentation, and basic project/team information directly in the official form.

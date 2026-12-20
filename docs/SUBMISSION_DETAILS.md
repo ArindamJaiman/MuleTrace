@@ -19,9 +19,9 @@
 | Deliverable | Path / Location | Status |
 |---|---|---|
 | Source code (`backend/` + `frontend/`) | Workspace root | Complete & verified |
-| Mandatory PPT (seven slides) | `MuleTrace_FIN06.pptx` | Editable seven-slide PowerPoint covering all required topics and four innovations |
+| Presentation (seven mandatory topics) | `MuleTrace_FIN06.pptx` | Editable eight-slide PowerPoint with the requested introductory cover followed by all seven mandatory topics |
 | Demo Runbook (3-min script) | `docs/DEMO_RUNBOOK.md` | Ready |
-| Screenshots (1440×900 live UI) | `docs/screenshots/01_*.png` – `09_*.png` | Captured from live app |
+| Screenshots (1440×900 live UI) | `docs/screenshots/01_*.png` – `09_*.png` | Captured from the verified public Vercel deployment |
 | Reproducible Evaluation Harness | `scripts/run_evaluation.py` + `data/eval_results.json` | Verified |
 | Containerized Packaging | `Dockerfile` (single FastAPI + Vite image) | Ready |
 | GitHub Repository URL | [ArindamJaiman/MuleTrace](https://github.com/ArindamJaiman/MuleTrace) | Public repository |

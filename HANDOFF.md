@@ -9,7 +9,7 @@
 - **Two-process determinism** (`PYTHONHASHSEED=1` vs `424242`) — **PASS**
 - **Frontend V2 build** (`npm run build --prefix frontend`) — **PASS** (initial chunk cut 48% to `596.58 kB`, lazy tabs, offline-clean!)
 - **13/13 Playwright E2E checks** (`python scripts/capture_screenshots.py`) — **PASS** (**0 console errors**, 9 fresh `1440×900` PNGs, including scope concealment and packet download)
-- **Seven-slide editable PPT** (`MuleTrace_FIN06.pptx`) — **GENERATED** (exact official sequence, four innovations integrated, V2 metrics and live screenshots)
+- **Editable PPT** (`MuleTrace_FIN06.pptx`) — **GENERATED** (requested introductory cover plus seven mandatory topics in order, four innovations integrated, V2 metrics and public deployment screenshots)
 - **Historical V1 eval preserved:** `data/eval_results_v1_historical.json`
 - **Public Vercel Hobby app:** [https://muletrace-five.vercel.app](https://muletrace-five.vercel.app) — 13 live browser checks and 9 live API groups passed independently.
 

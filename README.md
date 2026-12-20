@@ -61,14 +61,14 @@ python -m playwright install chromium
 python -m pytest backend/tests/test_engine.py -v   # 15 backend regression & novelty tests
 python scripts/run_evaluation.py                    # Two-process determinism + 4-cohort eval + 10K benchmark
 python scripts/capture_screenshots.py               # 13 Playwright E2E checks + 9 fresh PNGs (0 console errors)
-python scripts/build_ppt.py                         # Regenerates the mandatory seven-slide MuleTrace_FIN06.pptx
+python scripts/build_ppt.py                         # Regenerates the cover + seven mandatory topics in MuleTrace_FIN06.pptx
 python scripts/verify_deployment.py https://muletrace-five.vercel.app
 python scripts/capture_screenshots.py --url https://muletrace-five.vercel.app --output-dir deployed-screenshots
 ```
 
 ## Deliverables
 
-- **Mandatory seven-slide PPT:** [`MuleTrace_FIN06.pptx`](MuleTrace_FIN06.pptx)
+- **Presentation (introductory cover + seven mandatory topics):** [`MuleTrace_FIN06.pptx`](MuleTrace_FIN06.pptx)
 - **3-minute demo runbook:** [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md)
 - **Submission details sheet:** [`docs/SUBMISSION_DETAILS.md`](docs/SUBMISSION_DETAILS.md)
 - **Orchestrator evaluation report:** [`EVALUATION_REPORT.md`](EVALUATION_REPORT.md)

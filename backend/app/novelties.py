@@ -231,15 +231,17 @@ def compute_account_detection_timeline(
     meta: ScenarioMeta,
     account_id: str,
     interval_hours: float = 6.0,
+    horizon_end: Optional[str] = None,
 ) -> DetectionTimelineResponse:
-    """Compute exact first qualifying operational alert timestamp for home vs shared."""
+    """Compute first qualifying sampled alert for home vs shared through the observation cutoff."""
     t0 = time.perf_counter()
     accounts = store.get_accounts(meta.scenario_id)
     if account_id not in accounts:
         raise ValueError(f"Unknown account '{account_id}'.")
     txs = store.get_transactions(meta.scenario_id)
     home_bank = accounts[account_id].bank_id
-    cutoffs = _sample_cutoffs(meta.start_time, meta.end_time, interval_hours)
+    horizon_end = horizon_end or meta.end_time
+    cutoffs = _sample_cutoffs(meta.start_time, horizon_end, interval_hours)
 
     points: list[DetectionTimelinePoint] = []
     home_first: Optional[str] = None
@@ -301,7 +303,7 @@ def compute_account_detection_timeline(
         scenario_id=meta.scenario_id,
         account_id=account_id,
         home_bank=home_bank,
-        horizon_end=meta.end_time,
+        horizon_end=horizon_end,
         sampling_interval_hours=interval_hours,
         policy_version=POLICY_VERSION,
         operational_threshold=OPERATIONAL_HIGH_THRESHOLD,

@@ -1,4 +1,4 @@
-"""Generate the editable mandatory 7-slide V2 PowerPoint deck: MuleTrace_FIN06.pptx.
+"""Generate the editable V2 PowerPoint deck covering all seven mandatory topics.
 
 Draws 100% of metrics verbatim from data/eval_results.json (schema v2.0, policy v2.0)
 and embeds genuine live 1440x900 Playwright screenshots from docs/screenshots/.
@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SHOTS = ROOT / "docs" / "screenshots"
 EVAL_JSON = ROOT / "data" / "eval_results.json"
 OUT_PPT = ROOT / "MuleTrace_FIN06.pptx"
+SLIDE_COUNT = 7
 
 BG = RGBColor(0x07, 0x0B, 0x14)
 CARD = RGBColor(0x0F, 0x17, 0x2A)
@@ -100,7 +101,7 @@ def add_header(slide, slide_num: int, title: str, kicker: str) -> None:
     p = pill.text_frame.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
     r = p.add_run()
-    r.text = f"MULETRACE V2  ·  FIN06  ·  {slide_num}/7"
+    r.text = f"MULETRACE V2  ·  FIN06  ·  {slide_num}/{SLIDE_COUNT}"
     r.font.name = FONT
     r.font.size = Pt(9.2)
     r.font.bold = True
@@ -109,8 +110,8 @@ def add_header(slide, slide_num: int, title: str, kicker: str) -> None:
     add_text(slide, 0.55, 0.64, 10.5, 0.50, title, size=26.5, bold=True)
     add_text(slide, 0.55, 1.14, 12.1, 0.34, kicker, size=12.0, color=MUTED)
     add_rect(slide, 0.55, 7.06, 12.23, 0.012, fill_color=BORDER, line_color=None, radius=False)
-    add_text(slide, 0.55, 7.12, 10.2, 0.28, "HACKDAY 2.0  ·  FinTech for Social Good  ·  100% Synthetic Fictional Data  ·  Team: [INSERT TEAM NAME / MEMBERS]", size=8.6, color=DIM)
-    add_text(slide, 11.3, 7.12, 1.48, 0.28, f"Slide {slide_num} of 7", size=8.6, color=DIM, align=PP_ALIGN.RIGHT)
+    add_text(slide, 0.55, 7.12, 10.2, 0.28, "HACKDAY 2.0  ·  FinTech for Social Good  ·  Synthetic Data  ·  Team Caffeine · Arindam Jaiman", size=8.6, color=DIM)
+    add_text(slide, 11.3, 7.12, 1.48, 0.28, f"Slide {slide_num} of {SLIDE_COUNT}", size=8.6, color=DIM, align=PP_ALIGN.RIGHT)
 
 
 def add_picture_framed(slide, img_path: Path, left, top, width, height, caption: str | None = None):
@@ -142,6 +143,7 @@ def main() -> None:
     loc_op = op_modes["local_graph_aware"]
     beh_op = op_modes["local_behavioral_baseline"]
     cb_55 = next(m for m in held["modes"] if m["mode"] == "cross_bank_graph_aware")
+    blind_op = next(m for m in blind["operational_modes"] if m["mode"] == "cross_bank_graph_aware")
 
     prs = Presentation()
     prs.slide_width = Inches(13.333)
@@ -185,7 +187,7 @@ def main() -> None:
         s1, 0.55, 6.26, 12.23, 0.62,
         "Industry Context:  RBIH MuleHunter (emtechrepository.rbihub.in/projects/mulehunter)  ·  BIS Project Aurora (bis.org/project/aurora)  ·  "
         "BIS Project Hertha (bis.org/publications/project-hertha-identifying-financial-crime-patterns-real-time-retail-payment-systems)\n"
-        "Team Details (fill before submitting):  [TEAM NAME]  |  [REGISTRATION ID]  |  [MEMBER 1] · [MEMBER 2] · [MEMBER 3] · [MEMBER 4]",
+        "Team Caffeine  |  Arindam Jaiman",
         size=8.8, color=DIM,
     )
 
@@ -195,7 +197,7 @@ def main() -> None:
 
     diffs = [
         ("A. Cross-Bank Evidence Reveal", f"Bank-only hides shared scores until reveal. Click reveals +{hero_ind['hidden_external_tx']} tx, lifts {hero_ind['hero_account_id']} {hero_ind['hero_mule_score']:.1f} → {hero_sh['hero_mule_score']:.1f} with reconciled waterfall & bank subsets.", SKY),
-        ("B. Early Detection Timeline", f"Measures earliest qualifying operational alert (≥65 + ≥2 fam). On seed 2026: {det['shared_only']} mules alerted shared-only, {det['both_detected']} both, {det['local_only']} local-only.", TEAL),
+        ("B. Early Detection Timeline", f"On seed 2026 ({det['sampling_interval_hours']:.0f}h grid): {det['shared_only']}/{det['total_planted_mules']} shared-only alerts, {det['both_detected']} both, {det['neither_detected']} neither. Median joint lead: {det['median_lead_time_minutes']:.0f} min.", TEAL),
         ("C. Blind Merchant Challenge", "Independent seed 314159 cohort conceals names/labels until analyst picks. Live merchant-context ablation tests fair retail offsets.", GREEN),
         ("D. Minimal Evidence Packet", "Allowlisted bank-to-bank JSON strips names, notes & optional amounts, tagging collaboration-derived refs with SHA-256 checksum demo.", INDIGO),
     ]
@@ -209,7 +211,7 @@ def main() -> None:
     add_picture_framed(
         s2, SHOTS / "03_network_reveal.png",
         5.25, 1.68, 7.52, 4.70,
-        f"Live Network Explorer — Evidence Reveal highlighting newly visible cross-bank edges and +{hero_sh['hero_mule_score']-hero_ind['hero_mule_score']:.1f} pt lift.",
+        f"Live Evidence Reveal — shared visibility adds {hero_ind['hidden_external_tx']} transactions and {hero_sh['hero_mule_score']-hero_ind['hero_mule_score']:.2f} risk points.",
     )
 
     # ── SLIDE 3: Target Users ──────────────────────────────────────────────
@@ -318,7 +320,7 @@ def main() -> None:
     ], size=10.3)
 
     add_picture_framed(s5, SHOTS / "08_blind_challenge.png", 6.45, 1.70, 6.32, 3.95, "Live Blind Merchant Challenge Lab (seed 314159) — concealed names, labels & ablation toggle.")
-    add_text(s5, 6.45, 6.04, 6.32, 0.44, f"Blind cohort operational result: P={fmt_p(blind['operational_modes'][2]['precision'])}, R={fmt_p(blind['operational_modes'][2]['recall'])}, mFP={blind['operational_modes'][2]['merchant_false_positives']}/{blind['operational_modes'][2]['merchant_total']}.", size=9.2, color=DIM, italic=True)
+    add_text(s5, 6.45, 6.04, 6.32, 0.44, f"Blind cohort operational result: P={fmt_p(blind_op['precision'])}, R={fmt_p(blind_op['recall'])}, mFP={blind_op['merchant_false_positives']}/{blind_op['merchant_total']}.", size=9.2, color=DIM, italic=True)
 
     # ── SLIDE 6: Scalability & Future Scope ────────────────────────────────
     s6 = prs.slides.add_slide(blank)
@@ -373,6 +375,7 @@ def main() -> None:
         size=9.8, color=TEXT,
     )
 
+    assert len(prs.slides) == SLIDE_COUNT
     prs.save(str(OUT_PPT))
     print(f"Saved {OUT_PPT} ({len(prs.slides)} slides)")
 

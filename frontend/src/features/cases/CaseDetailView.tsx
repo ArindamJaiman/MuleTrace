@@ -147,21 +147,25 @@ export const CaseDetailView: React.FC<Props> = ({
       api
         .compareAccounts(scenario.scenario_id, at, scope, accountId, effRightId)
         .then((res) => {
+          if (controller.signal.aborted) return
           setCompareData(res)
           setLoading(false)
         })
         .catch((err) => {
+          if (controller.signal.aborted) return
           setError(err instanceof Error ? err.message : 'Failed to compare accounts')
           setLoading(false)
         })
     } else if (subMode === 'timeline') {
       api
-        .getDetectionTimeline(accountId, scenario.scenario_id, 6)
+        .getDetectionTimeline(accountId, scenario.scenario_id, 6, at)
         .then((res) => {
+          if (controller.signal.aborted) return
           setTimeline(res)
           setLoading(false)
         })
         .catch((err) => {
+          if (controller.signal.aborted) return
           setError(err instanceof Error ? err.message : 'Failed to load detection timeline')
           setLoading(false)
         })
@@ -178,10 +182,12 @@ export const CaseDetailView: React.FC<Props> = ({
           scenario: scenario.scenario_id,
         })
         .then((res) => {
+          if (controller.signal.aborted) return
           setPacketResp(res)
           setLoading(false)
         })
         .catch((err) => {
+          if (controller.signal.aborted) return
           setError(err instanceof Error ? err.message : 'Failed to build evidence packet')
           setPacketResp(null)
           setLoading(false)
@@ -577,7 +583,7 @@ export const CaseDetailView: React.FC<Props> = ({
             <h3 className="text-[14px] font-semibold text-slate-100">
               Chronological Score Trajectory: {timeline.home_bank} vs Shared Cross-Bank
             </h3>
-            <p className="mb-3 text-[11px] text-slate-400">{timeline.disclaimer}</p>
+            <p className="mb-3 text-[11px] text-slate-400">Observation cutoff: {formatIST(timeline.horizon_end)}. {timeline.disclaimer}</p>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={timeline.points} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>

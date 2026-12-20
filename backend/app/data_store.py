@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import RLock
-from typing import Optional
+from typing import Iterator, Optional
 
 from .schemas import Account, ReviewStatus, ScenarioMeta, Transaction
 from .simulator import BANKS, SCHEMA_VERSION, GeneratedScenario, GroundTruthEntry, build_all_scenarios
@@ -25,10 +26,15 @@ class DataStore:
         self._init_db()
         self._ensure_seeded()
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
         conn = sqlite3.connect(self.db_path, check_same_thread=False)
-        conn.row_factory = sqlite3.Row
-        return conn
+        try:
+            conn.row_factory = sqlite3.Row
+            with conn:
+                yield conn
+        finally:
+            conn.close()
 
     def _init_db(self) -> None:
         with self._lock, self._connect() as conn:

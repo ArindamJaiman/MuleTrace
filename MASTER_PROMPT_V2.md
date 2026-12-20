@@ -261,7 +261,7 @@ Add a runnable browser end-to-end smoke suite (Playwright preferred using availa
 9. Check browser refresh/deep state defaults and two independent sessions' review note isolation.
 10. Check narrow and primary 1440x900 desktop viewport, keyboard focus, loading and error UI, responsive graph interaction, and export downloads.
 
-Run the backend suite; frontend type check/build; independent two-process determinism experiment; fresh API integration checks; actual browser suite; and production-style startup. Rerun affected tests following fixes. Capture actual latest UI screenshots from the verified application for final documentation and PPT. Ensure generated screenshots and reports do not accidentally include sensitive user data or credentials. Validate PowerPoint slide count, content, references and embedded images, and render/inspect all seven slides with available tools if possible.
+Run the backend suite; frontend type check/build; independent two-process determinism experiment; fresh API integration checks; actual browser suite; and production-style startup. Rerun affected tests following fixes. Capture actual latest UI screenshots from the verified application for final documentation and PPT. Ensure generated screenshots and reports do not accidentally include sensitive user data or credentials. Validate coverage of all seven mandatory presentation topics, content, references and embedded images, and render/inspect every slide with available tools if possible.
 
 If Docker Desktop is running, build the existing image, launch a temporary container and verify health/API/frontend routes and cleanup. If the daemon is unavailable, record the precise limitation, keep the direct local run verified, and check the Dockerfile/build context statically. Check dependencies and lockfiles are consistent. Verify Git worktree and meaningful commits, and do not make claims about deployment or repository accessibility until independently checked.
 
@@ -271,7 +271,7 @@ Update the existing `README.md`, `EVALUATION_REPORT.md`, `HANDOFF.md`, `docs/DEM
 
 ### Mandatory PowerPoint
 
-Regenerate `MuleTrace_FIN06.pptx` as an editable presentation with exactly the seven mandated slides, using the newest actual screenshots, measured outcomes, clear visuals and confirmed team details when available.
+Regenerate `MuleTrace_FIN06.pptx` as an editable presentation with exactly the seven mandatory slides, using the newest actual screenshots, measured outcomes, clear visuals and confirmed team details.
 
 1. **Problem Statement** — FIN06, fragmented visibility, coordinated funds and protecting legitimate merchants from false alerts.
 2. **Proposed Solution** — MuleTrace workflow, Evidence Reveal, Early Detection Timeline, Blind Merchant Challenge and scoped evidence packet. Show the actual focused investigation visual.
@@ -281,7 +281,7 @@ Regenerate `MuleTrace_FIN06.pptx` as an editable presentation with exactly the s
 6. **Scalability & Future Scope** — measurement at synthetic benchmark scale, future incremental processing, institution connectors, governance and authorized privacy-enhanced collaboration. Mark current simulation boundaries.
 7. **If We Had More Time** — independent blind evaluation at greater realism, calibration, drift and feedback, privacy-enhancing research, access control, operational audit and an authorized institution pilot.
 
-Keep exactly seven slides; put supporting technical detail in the demo and documentation. Use a cohesive visual identity and readable text. Verify title order and no clipped elements. Cite real sources for contextual claims and ground project claims in actual current measurements. Request confirmed team name, registration IDs and member details if missing; use clearly identified placeholders only while awaiting a reply.
+Keep exactly seven slides in the stated order. Integrate the four signature innovations into the Proposed Solution and Technical Approach slides and use the demo for depth. Use a cohesive visual identity and readable text. Verify topic coverage, title order and no clipped elements. Cite real sources for contextual claims and ground project claims in actual current measurements. Include the confirmed team name and member details; the submission form does not require a registration ID for this team.
 
 ### Honest novelty positioning
 
@@ -320,7 +320,7 @@ Work in this order, parallelizing independent implementation and verification on
 | F | Scoped collaborative evidence packet |
 | G | Stronger baseline, multi-seed/pooled metrics, feature ablations, reproducible final evaluation |
 | H | UI polish, automated integration/browser tests, build and smoke tests |
-| I | Fresh screenshots, final seven-slide deck, docs, runbook, GitHub preparation and optional deploy |
+| I | Fresh screenshots, final deck covering seven mandatory topics, docs, runbook, GitHub preparation and optional deploy |
 | J | End-to-end rehearsal, final commit and verified submission readiness before the deadline |
 
 Do not call the project complete until the working implementation and acceptance evidence have been checked. In particular, all P0 and P1 audit gaps must be explicitly resolved or recorded as genuinely blocked; all four novelty features must be functional and demonstrated with actual generated data; final evaluation must use the correct operational policy and deterministic experiments; and the final presentation must reflect actual behavior and measured outcomes. Finish any authorized follow-through and keep user-visible status current.

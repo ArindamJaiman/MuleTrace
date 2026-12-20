@@ -2,6 +2,8 @@
 
 **HACKDAY 2.0 · FinTech for Social Good · FIN06**
 
+**Team Caffeine · Arindam Jaiman**
+
 Follow suspicious money flows across fictional banks, quantify exactly what cross-bank visibility reveals, explain every risk point with transaction evidence, and distinguish coordinated mule rings from everyday commerce.
 
 > **Disclaimer:** Every bank, account, transaction, and evaluation metric in MuleTrace is generated from reproducible **synthetic fictional data**. Risk scores prioritize human review; flow attribution uses a clearly labeled heuristic running-balance estimate; packet SHA-256 digests demonstrate canonical checksum integrity only (not encryption, signatures, or production authorization).
@@ -27,7 +29,7 @@ Follow suspicious money flows across fictional banks, quantify exactly what cros
 | `challenge_blind` (`314159`) | 72.0% / 73.5% | 56.0% / 71.8% | **78.1% / 100.0% / 87.7%** | 1/25 | 10/25 |
 | **Pooled (Held-Out + Blind)** | — | — | **90.8% / 86.8% / 88.8%** | **1/72** | — |
 
-- **10K-tx Scale Benchmark (`benchmark_1k`, 3 trials):** `1,006` accounts / `10,285` tx → **`319.45 ms` median** (`p95 = 395.9 ms`, well under the 2,000 ms target).
+- **10K-tx Scale Benchmark (`benchmark_1k`, 3 trials):** `1,006` accounts / `10,285` tx → **`309.53 ms` median** (`p95 = 390.12 ms`, under the 2,000 ms target in the final evaluation run).
 - **Historical V1 archive:** preserved at `data/eval_results_v1_historical.json`.
 
 ## Live V2 Screenshots (`1440×900`, 0 Console Errors)
@@ -52,18 +54,21 @@ uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
 ## Verification & Artifact Scripts
 
 ```bash
-python -m pytest backend/tests/test_engine.py -v   # 14 backend regression & novelty tests
+pip install playwright python-pptx
+python -m playwright install chromium
+python -m pytest backend/tests/test_engine.py -v   # 15 backend regression & novelty tests
 python scripts/run_evaluation.py                    # Two-process determinism + 4-cohort eval + 10K benchmark
-python scripts/capture_screenshots.py               # 11 Playwright E2E checks + 9 fresh PNGs (0 console errors)
-python scripts/build_ppt.py                         # Regenerates editable 7-slide MuleTrace_FIN06.pptx
+python scripts/capture_screenshots.py               # 13 Playwright E2E checks + 9 fresh PNGs (0 console errors)
+python scripts/build_ppt.py                         # Regenerates the mandatory seven-slide MuleTrace_FIN06.pptx
 ```
 
 ## Deliverables
 
-- **Mandatory 7-slide PPT:** [`MuleTrace_FIN06.pptx`](MuleTrace_FIN06.pptx)
+- **Mandatory seven-slide PPT:** [`MuleTrace_FIN06.pptx`](MuleTrace_FIN06.pptx)
 - **3-minute demo runbook:** [`docs/DEMO_RUNBOOK.md`](docs/DEMO_RUNBOOK.md)
 - **Submission details sheet:** [`docs/SUBMISSION_DETAILS.md`](docs/SUBMISSION_DETAILS.md)
 - **Orchestrator evaluation report:** [`EVALUATION_REPORT.md`](EVALUATION_REPORT.md)
+- **Final submission verification:** [`FINAL_VERIFICATION.md`](FINAL_VERIFICATION.md)
 - **Handoff guide:** [`HANDOFF.md`](HANDOFF.md)
 - **Container packaging:** [`Dockerfile`](Dockerfile)
 

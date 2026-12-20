@@ -7,6 +7,7 @@ Verifies all critical flows in MASTER_PROMPT_V2.md §10 with ZERO JS console err
 from __future__ import annotations
 
 import os
+import json
 import subprocess
 import sys
 import time
@@ -79,6 +80,14 @@ def main() -> None:
             page.screenshot(path=str(SHOTS_DIR / "03_network_reveal.png"))
             checks.append("PASS: Evidence Reveal reconciles deltas & highlights newly visible edges")
 
+            # Returning to a different bank must discard the previously revealed shared result.
+            page.get_by_role("button", name="SOVRN", exact=True).click()
+            page.wait_for_selector("text=Evidence Reveal (INDUS → shared)", state="hidden", timeout=10000)
+            page.get_by_role("button", name="INDUS", exact=True).click()
+            page.get_by_role("button", name="Reveal Cross-Bank Evidence").click()
+            page.wait_for_selector("text=Evidence Reveal (INDUS → shared)", timeout=10000)
+            checks.append("PASS: Switching to another local scope conceals the previous reveal")
+
             # 4. Toggle Bank Swimlanes layout
             page.get_by_role("button", name="Swimlane View").click()
             page.wait_for_timeout(1200)
@@ -105,6 +114,14 @@ def main() -> None:
             page.wait_for_timeout(1000)
             page.screenshot(path=str(SHOTS_DIR / "07_evidence_packet.png"))
             checks.append("PASS: Minimal Collaborative Evidence Packet preview")
+
+            with page.expect_download() as download:
+                page.get_by_role("button", name="Download Scoped Packet JSON").click()
+            packet = json.loads(Path(download.value.path()).read_text(encoding="utf-8"))
+            assert len(packet["integrity_sha256"]) == 64
+            assert packet["account_token"].startswith("TOK-")
+            assert all("amount_paise" not in ref for ref in packet["disclosed_tx_refs"])
+            checks.append("PASS: Scoped evidence packet JSON download and default amount omission")
 
             # 8. Blind Merchant Challenge Lab (Novelty C)
             page.get_by_role("button", name="Merchant Lab").click()
@@ -159,7 +176,7 @@ def main() -> None:
     if console_errors:
         print("CONSOLE ERRORS:", console_errors)
         sys.exit(1)
-    print("ALL 11 E2E CHECKS PASSED WITH ZERO CONSOLE ERRORS!")
+    print(f"ALL {len(checks)} E2E CHECKS PASSED WITH ZERO CONSOLE ERRORS!")
 
 
 if __name__ == "__main__":

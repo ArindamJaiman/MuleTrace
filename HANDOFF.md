@@ -5,25 +5,25 @@
 **Companion Audit Report:** [`EVALUATION_REPORT.md`](EVALUATION_REPORT.md)
 
 ## Quick Status
-- **14/14** backend regression & novelty tests (`pytest backend/tests/test_engine.py -v`) — **PASS**
+- **15/15** backend regression & novelty tests (`pytest backend/tests/test_engine.py -v`) — **PASS**, including replay-cutoff and fresh SQLite startup/file-release checks.
 - **Two-process determinism** (`PYTHONHASHSEED=1` vs `424242`) — **PASS**
 - **Frontend V2 build** (`npm run build --prefix frontend`) — **PASS** (initial chunk cut 48% to `596.58 kB`, lazy tabs, offline-clean!)
-- **11/11 Playwright E2E checks** (`python scripts/capture_screenshots.py`) — **PASS** (**0 console errors**, 9 fresh `1440×900` PNGs in `docs/screenshots/`)
-- **7-slide editable PPT** (`MuleTrace_FIN06.pptx`) — **GENERATED** (100% V2 metrics + live screenshots `03_network_reveal.png`, `09_evaluation_lab.png`, `08_blind_challenge.png`)
+- **13/13 Playwright E2E checks** (`python scripts/capture_screenshots.py`) — **PASS** (**0 console errors**, 9 fresh `1440×900` PNGs, including scope concealment and packet download)
+- **Seven-slide editable PPT** (`MuleTrace_FIN06.pptx`) — **GENERATED** (exact official sequence, four innovations integrated, V2 metrics and live screenshots)
 - **Historical V1 eval preserved:** `data/eval_results_v1_historical.json`
 
 ## Key V2 Commands
 ```bash
 uvicorn backend.app.main:app --host 0.0.0.0 --port 8000   # Serve API + compiled SPA on :8000
-python -m pytest backend/tests/test_engine.py -v         # 14 backend tests
+python -m pytest backend/tests/test_engine.py -v         # 15 backend tests
 python scripts/run_evaluation.py                         # Determinism + 4 cohorts + 10K benchmark → data/eval_results.json
-python scripts/capture_screenshots.py                    # 11 Playwright E2E checks + 9 fresh PNGs
+python scripts/capture_screenshots.py                    # 13 Playwright E2E checks + 9 fresh PNGs
 python scripts/build_ppt.py                              # Rebuild MuleTrace_FIN06.pptx
 ```
 
 ## Remaining User-Owned Actions
-1. Fill `[TEAM NAME / MEMBERS / REGISTRATION ID]` in `MuleTrace_FIN06.pptx` and `docs/SUBMISSION_DETAILS.md`.
-2. Push `main` to a judge-accessible GitHub repository (`git remote add origin <URL> && git push -u origin main`).
-3. Optionally test `docker build -t muletrace . && docker run -p 8000:8000 muletrace` outside the sandbox and/or deploy publicly.
-4. Visually review `MuleTrace_FIN06.pptx` in PowerPoint/LibreOffice and optionally record a 3-min backup demo following `docs/DEMO_RUNBOOK.md`.
+1. Team details are confirmed and included in the final deck and submission sheet — Team Caffeine, Arindam Jaiman.
+2. Repository destination is public: [ArindamJaiman/MuleTrace](https://github.com/ArindamJaiman/MuleTrace).
+3. Optional Docker deployment remains available once the Docker Desktop engine is running. The local production-style browser demo has been verified.
+4. Optionally record a three-minute backup demo following `docs/DEMO_RUNBOOK.md`.
 5. Submit the official HACKDAY 2.0 form before **11:00 AM IST, Dec 20, 2026**.

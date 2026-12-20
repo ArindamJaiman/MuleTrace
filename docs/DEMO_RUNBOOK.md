@@ -24,7 +24,7 @@
 ### 1:05 – 1:35 | ₹50k Replay & Early Detection Timeline (Novelty B)
 - Click **`Replay ₹50k Transfer`** (or **`Jump: ₹50k Event`**) and briefly press **`Play`** to show chronological playback.
 - Click **`Open Case, Timeline & Packet`** → highlight **`Conserved (Δ=0 paise)`** on the globally time-ordered flow ledger (`TX-HERO-50000`).
-- Click **`Detection Timeline`** tab → show dual-line `INDUS` vs `Shared Cross-Bank` trajectory crossing the **`HIGH ≥65`** operational threshold.
+- If replay is paused early, return to Network Explorer and scrub to the end of the scenario for the full case. Open Case again, then click **`Detection Timeline`** to show the home vs shared trajectory through the selected observation cutoff.
 
 ### 1:35 – 2:05 | Blind Merchant Challenge Lab (Novelty C)
 - Click **`Merchant Lab`** in the left rail (`challenge_blind`, seed `314159`).
@@ -43,5 +43,5 @@
   - **Pooled Held-Out + Blind (3 cohorts):** `TP=99, FP=10, FN=15` → **`P=90.8%, R=86.8%, F1=88.8%, mFP=1/72`**
   - **Feature Ablation:** Removing cross-bank context drops F1 by **`-21.9 pp`**!
   - **Cohort Detection Timing (12h grid):** `19` both detected, **`19` shared-only**, `0` local-only, `8` neither (censored).
-  - **10K-tx Benchmark (3 trials):** `1,006` accts / `10,285` tx → **`319–324 ms` median** (`p95 355–396 ms`, `< 2s` target).
+  - **10K-tx Benchmark (3 trials):** `1,006` accts / `10,285` tx → **`309.53 ms` median** on the final rerun (`p95 390.12 ms`, `< 2s` target).
 - Close on social impact (protecting honest merchants & empowering smaller banks) and realistic roadmap (streaming graphs, RBAC, privacy-preserving pilots).

@@ -9,3 +9,4 @@ debug.log
 *.tsbuildinfo
 .env
 .DS_Store
+~$*.pptx

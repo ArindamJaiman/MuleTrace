@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from backend.app.evidence import trace_money_flow  # noqa: E402
+from backend.app.data_store import DataStore  # noqa: E402
 from backend.app.graph import build_snapshot_graph  # noqa: E402
 from backend.app.main import app, store  # noqa: E402
 from backend.app.policy import OPERATIONAL_HIGH_THRESHOLD, classify_risk  # noqa: E402
@@ -34,6 +35,14 @@ def test_health_and_opaque_ids():
     assert meta.hero_merchant_id is not None
     assert not meta.hero_account_id.startswith("MULE-")
     assert not meta.hero_merchant_id.startswith("MERCH-")
+
+
+def test_fresh_database_seeds_and_releases_file(tmp_path):
+    db_path = tmp_path / "muletrace.db"
+    fresh = DataStore(db_path)
+    assert len(fresh.list_scenarios()) == 6
+    assert fresh.get_scenario("demo_main").hero_account_id == _demo_meta().hero_account_id
+    db_path.unlink()  # No lingering SQLite file handles, including on Windows.
 
 
 def test_validation_rejects_malformed_inputs_without_500():
@@ -223,6 +232,15 @@ def test_novelty_b_detection_timeline():
     assert len(tl["points"]) >= 10
     assert tl["status"] in ("both_detected", "shared_only", "local_only", "neither_detected")
     assert tl["policy_version"] == "v2.0"
+
+    early = client.get("/api/timeline/detection", params={"account_id": meta.hero_account_id, "scenario": "demo_main", "at": meta.start_time})
+    assert early.status_code == 200
+    early_timeline = early.json()
+    assert early_timeline["horizon_end"] == meta.start_time
+    assert all(point["at"] <= meta.start_time for point in early_timeline["points"])
+    assert early_timeline["status"] == "neither_detected"
+    invalid = client.get("/api/timeline/detection", params={"account_id": meta.hero_account_id, "at": "invalid"})
+    assert invalid.status_code == 400
 
 
 def test_novelty_c_blind_merchant_challenge():

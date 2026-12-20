@@ -106,6 +106,9 @@ export const NetworkExplorerView: React.FC<Props> = ({
   const startMs = useMemo(() => new Date(scenario.start_time).getTime(), [scenario.start_time])
   const endMs = useMemo(() => new Date(scenario.end_time).getTime(), [scenario.end_time])
   const currentMs = useMemo(() => Math.min(Math.max(new Date(at).getTime(), startMs), endMs), [at, startMs, endMs])
+  const revealContext = `${scenario.scenario_id}|${at}|${scope}|${selectedNode?.id ?? ''}`
+  const revealContextRef = useRef(revealContext)
+  revealContextRef.current = revealContext
 
   // Clear stale reveal when switching back to a single bank view or scenario/time changes
   useEffect(() => {
@@ -113,10 +116,7 @@ export const NetworkExplorerView: React.FC<Props> = ({
   }, [scenario.scenario_id, at, selectedNode?.id])
 
   useEffect(() => {
-    if (scope !== 'shared') {
-      // Returning to bank-only resets stale revealed cross-bank data
-      if (revealData && revealData.from_scope === scope) setRevealData(null)
-    }
+    if (scope !== 'shared') setRevealData(null)
   }, [scope])
 
   // Fetch graph with AbortController to prevent stale async overwrites
@@ -230,6 +230,7 @@ export const NetworkExplorerView: React.FC<Props> = ({
     setError(null)
     try {
       const res = await api.revealEvidence(selectedNode.id, scenario.scenario_id, at, scope, 'shared')
+      if (revealContextRef.current !== revealContext) return
       setRevealData(res)
       // Switch graph to shared scope so newly visible edges animate directly into view!
       if (scope !== 'shared') onScopeChange('shared')

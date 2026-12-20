@@ -610,11 +610,13 @@ def get_detection_timeline(
     account_id: str = Query(...),
     scenario: str = Query("demo_main"),
     interval_hours: float = Query(6.0, ge=1.0, le=24.0),
+    at: Optional[str] = Query(None),
 ) -> DetectionTimelineResponse:
     validate_safe_id(account_id, "account_id")
     meta = _get_scenario_or_404(scenario)
+    horizon_end = parse_timestamp_utc(at, meta.end_time, meta.start_time, meta.end_time)
     try:
-        return compute_account_detection_timeline(store, meta, account_id, interval_hours=interval_hours)
+        return compute_account_detection_timeline(store, meta, account_id, interval_hours=interval_hours, horizon_end=horizon_end)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
 

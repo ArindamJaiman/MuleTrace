@@ -18,10 +18,10 @@
 | **P0** | `trace_money_flow` queue-per-arrival skipped repeated edges & lacked conservation | **RESOLVED:** Rewritten as a single globally time-ordered integer parcel ledger (`conservation_delta_paise == 0`, strict no-zero-minute relay, handles splits, convergence, loops, repeated edges). Verified by `test_chronological_flow_ledger_conservation_and_convergence`. |
 | **P0** | Operational high-risk gate (`≥65 + ≥2 fam`) differed from eval cutoff (`55` no gate) | **RESOLVED:** Single shared `backend/app/policy.py::classify_risk` used by both runtime scoring & evaluation; Evaluation Lab exposes **both** `Operational (≥65 + ≥2 fam)` and `Score Cutoff (slider)`. Verified by `test_shared_operational_policy_gate`. |
 | **P0** | Isolation Forest nondeterminism across hash seeds; role-coded IDs (`MULE-`, `MERCH-`) | **RESOLVED:** Canonical sorted iteration everywhere + sorted IF training matrix + opaque role-free IDs (`MT-I-5816`, etc.) + neutral SHA-256 tie-breaking. **Two-process determinism (`PYTHONHASHSEED=1` vs `424242`): PASS!** |
-| **P0** | GitHub remote, team fields, Docker smoke test | **PARTIAL (USER-OWNED):** Local repo clean & committed; remote push, `[TEAM_...]` fields, optional deploy, and Docker build outside restricted sandbox remain user-owned. |
+| **P0** | GitHub remote, team fields, Docker smoke test | **Team confirmed:** Team Caffeine, Arindam Jaiman. Public repository destination `ArindamJaiman/MuleTrace` confirmed. Docker engine unavailable; local production run verified. |
 | **P1** | Overlapping blind challenge cohort beyond single generator | **RESOLVED:** Added independent `challenge_blind` (`seed 314159`) with new sparse merchants, rapid-settlement flash sales, concentrated B2B wholesale, aged mules & merchant-fronted loops. |
 | **P1** | Stronger behavioral local baseline + feature ablations | **RESOLVED:** Added `local_behavioral_baseline` + 6 zeroed feature-family ablations under frozen operational policy. |
-| **P1** | Automated E2E browser suite | **RESOLVED:** `scripts/capture_screenshots.py` executes **11 Playwright checks** across all views, reveal, swimlanes, timeline, packet, blind lab, eval, narrow viewport, and two-session isolation — **0 console errors**. |
+| **P1** | Automated E2E browser suite | **RESOLVED:** `scripts/capture_screenshots.py` executes **13 Playwright checks** across all views, reveal, alternate-scope concealment, swimlanes, timeline, packet preview/download, blind lab, evaluation, narrow viewport and two-session isolation — **0 console errors**. |
 | **P1** | Overlapping graph labels / dense layout | **RESOLVED:** Default `40`-node cap, key-node-only labeling, **Bank Swimlanes** horizontal layout mode, dashed teal newly revealed edges. |
 | **P1** | Shared reviewer notes & mutable cached assessments | **RESOLVED:** Immutable cached assessments (`attach_session_notes` copy-on-read) + `session_analyst_notes` keyed by `(session_id, scenario_id, account_id)`. Verified by pytest & Playwright. |
 | **P2** | 1.13 MB monolithic JS bundle & remote Google Fonts | **RESOLVED:** `React.lazy` + `Suspense` reduced initial chunk **`1,130.77 kB → 596.58 kB` (`171.24 kB` gzip)**; Google Fonts removed → **zero offline console errors**. |
@@ -43,7 +43,7 @@
 
 - **Determinism check:** `PYTHONHASHSEED=1` vs `PYTHONHASHSEED=424242` → **`PASS` (byte-identical)**
 - **Hero demo (`demo_main`, `MT-I-5816`):** `INDUS=62.5 (monitor, 685 hidden)` → `shared=88.07 (high)` | `MERCH` retail hub `0.0 (low)` | flash-sale merchant `0.05 (low)`
-- **Scale benchmark (`benchmark_1k`, 3 trials):** `1,006` accounts / `10,285` tx → `cold=319.45 ms`, **`median=319.45 ms`**, **`p95=395.9 ms`** (`< 2,000 ms` target)
+- **Scale benchmark (`benchmark_1k`, 3 trials, final rerun):** `1,006` accounts / `10,285` tx → `cold=309.53 ms`, **`median=309.53 ms`**, **`p95=390.12 ms`** (`< 2,000 ms` target)
 
 ### 3.1 Operational Alert Policy (`≥65.0 + ≥2 independent families`, frozen from `eval_dev`)
 | Dataset (Seed) | Local Behavioral (P / R / F1 / mFP) | Local Graph (P / R / F1 / mFP) | **Cross-Bank Graph (P / R / F1 / mFP / Alerts)** |

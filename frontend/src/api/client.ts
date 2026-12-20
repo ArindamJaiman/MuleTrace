@@ -118,9 +118,9 @@ export const api = {
     ),
 
   // Novelty B: Early Detection Timeline
-  getDetectionTimeline: (accountId: string, scenario: string, intervalHours = 6) =>
+  getDetectionTimeline: (accountId: string, scenario: string, intervalHours = 6, at?: string) =>
     fetchJson<DetectionTimelineResponse>(
-      `/api/timeline/detection?account_id=${encodeURIComponent(accountId)}&scenario=${encodeURIComponent(scenario)}&interval_hours=${intervalHours}`
+      `/api/timeline/detection?account_id=${encodeURIComponent(accountId)}&scenario=${encodeURIComponent(scenario)}&interval_hours=${intervalHours}${at ? `&at=${encodeURIComponent(at)}` : ''}`
     ),
 
   // Novelty C: Blind Merchant Challenge
